@@ -1,0 +1,69 @@
+{
+  "browser": "Edg/159.0.4402.72",
+  "fixture": false,
+  "passed": [
+    "Fresh state 0%, all 20 questions, no invented metadata",
+    "6/20 mastered: 30% ring and sidebar, all five filter counts agree, filter selects exact question population",
+    "Hero Continue chooses next unmastered; progress ring and metrics update live on rating; Flashcard opens actual current-topic session",
+    "No-accent and symbol quick search combines with status; absent metadata not invented or misclassified",
+    "Bookmark toggles without navigation; persisted in local settings, bookmarked filter works and unmark restores state",
+    "Back returns to exact quick-search term and result set from opened card",
+    "Global search topic result opens the matching study topic",
+    "Widths 320–1440, dark/light and reduced-motion checked in production",
+    "Mobile: status filter opens via button; bookmark and bookmarked filter physically interactive"
+  ],
+  "sizes": [
+    {
+      "viewport": 320,
+      "document": 320,
+      "main": 305,
+      "mainScroll": 305,
+      "heroLeft": 16,
+      "heroRight": 289,
+      "searchLeft": 130,
+      "searchRight": 174
+    },
+    {
+      "viewport": 390,
+      "document": 390,
+      "main": 375,
+      "mainScroll": 375,
+      "heroLeft": 16,
+      "heroRight": 359,
+      "searchLeft": 200,
+      "searchRight": 244
+    },
+    {
+      "viewport": 768,
+      "document": 768,
+      "main": 753,
+      "mainScroll": 753,
+      "heroLeft": 24,
+      "heroRight": 729,
+      "searchLeft": 259.984375,
+      "searchRight": 596.796875
+    },
+    {
+      "viewport": 1024,
+      "document": 1024,
+      "main": 1009,
+      "mainScroll": 1009,
+      "heroLeft": 24,
+      "heroRight": 985,
+      "searchLeft": 256.046875,
+      "searchRight": 556.9375
+    },
+    {
+      "viewport": 1440,
+      "document": 1440,
+      "main": 1153,
+      "mainScroll": 1153,
+      "heroLeft": 304,
+      "heroRight": 1393,
+      "searchLeft": 399.90625,
+      "searchRight": 889.90625
+    }
+  ],
+  "reducedMotion": "0s",
+  "errors": []
+}

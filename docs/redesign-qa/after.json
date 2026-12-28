@@ -1,0 +1,133 @@
+{
+  "browser": "Edg/159.0.4402.72",
+  "passed": [
+    "First visit: 320,390,768,1024,1440; search on screen, drawer closed, no page overflow",
+    "Legacy progress preserved on reload: 6/924 reviewed, 1/924 mastered; guide 1/14 tracked separately",
+    "Editor: dirty Escape → continue, failed write keeps draft, retry saves and reader refreshes immediately",
+    "Real technical answer table/code at 320–1440: main and document fit, details survive theme changes",
+    "Mobile: unaccented personal full-text search → expanded visible detail match → Back restores query, topic and scroll",
+    "Long answer and known malformed math article retain readable body",
+    "Two short flashcard sessions: custom Markdown shown, Space + number key, no duplicated progress or grading handlers",
+    "Timing samples: 5 navigation + 5 readable answer loads, 30 title + 30 warm full-text queries"
+  ],
+  "viewport": {
+    "320": {
+      "viewport": 320,
+      "document": 320,
+      "searchVisible": true,
+      "drawerOverPage": false,
+      "sidebar": -10.8800048828125
+    },
+    "390": {
+      "viewport": 390,
+      "document": 390,
+      "searchVisible": true,
+      "drawerOverPage": false,
+      "sidebar": -10.8800048828125
+    },
+    "768": {
+      "viewport": 768,
+      "document": 768,
+      "searchVisible": true,
+      "drawerOverPage": false,
+      "sidebar": -10.8800048828125
+    },
+    "1024": {
+      "viewport": 1024,
+      "document": 1024,
+      "searchVisible": true,
+      "drawerOverPage": false,
+      "sidebar": -10.8800048828125
+    },
+    "1440": {
+      "viewport": 1440,
+      "document": 1440,
+      "searchVisible": true,
+      "drawerOverPage": false,
+      "sidebar": 272
+    }
+  },
+  "readyMs": [
+    30,
+    38,
+    45,
+    39,
+    34
+  ],
+  "openTextMs": [
+    101,
+    68,
+    58,
+    73,
+    63
+  ],
+  "searchTitleMs": [
+    13.2,
+    18.8,
+    13.6,
+    12.8,
+    13.7,
+    13.2,
+    9.9,
+    10.3,
+    4.2,
+    6.6,
+    22.1,
+    9.5,
+    8,
+    6.3,
+    15.1,
+    14.9,
+    16.2,
+    12.8,
+    14.4,
+    16,
+    13.4,
+    15.4,
+    19.6,
+    11.2,
+    8.7,
+    10.3,
+    16.6,
+    15.1,
+    11.8,
+    15.1
+  ],
+  "searchAnswerMs": [
+    36,
+    330.3,
+    13.8,
+    15.1,
+    17.2,
+    14.7,
+    15.1,
+    15.1,
+    16,
+    15.8,
+    14.9,
+    16.3,
+    15.1,
+    16.1,
+    17.1,
+    14.1,
+    16,
+    16.3,
+    14.6,
+    16.2,
+    16,
+    16.8,
+    14.7,
+    15.7,
+    15.1,
+    16.2,
+    15.2,
+    15.2,
+    16.1,
+    15.4
+  ],
+  "restoredScroll": {
+    "before": 320,
+    "after": 320
+  },
+  "unhandled": []
+}

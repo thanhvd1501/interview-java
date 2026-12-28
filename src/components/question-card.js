@@ -1,237 +1,146 @@
-/**
- * question-card.js — Individual question display component
- *
- * Shows question text, sequential number, difficulty badge, and a
- * toggle to show/hide the answer section.  Includes status pills
- * (Not Started · Learning · Review · Mastered) and an Edit button.
- *
- * CSS classes used (defined in style.css):
- *   .question-card, .expanded, .status-mastered, .status-review,
- *   .status-learning, .question-header, .question-number,
- *   .question-text, .question-actions, .icon-btn,
- *   .answer-section, .answer-content, .answer-toolbar,
- *   .answer-toolbar-left, .answer-toolbar-right,
- *   .status-pill, .active, .not-started, .learning, .review, .mastered,
- *   .edit-btn, .no-answer, .no-answer-icon, .no-answer-text, .add-answer-btn
- *
- * @module components/question-card
- */
+import {getAnswer} from '../utils/storage.js';
+import {createAnswerViewer} from './answer-viewer.js';
+import {findSearchRange} from '../utils/search-text.js';
+import {normalizeDifficulty,metadataTags,difficultyLabels} from '../utils/question-metadata.js';
 
-/**
- * Create and render a single question card.
- *
- * @param {HTMLElement} container — parent element to append the card to
- * @param {object} question — question data { id, text, answer, difficulty, number }
- * @param {object} progress — progress data { status, lastReviewed, reviewCount, confidence }
- * @param {object} callbacks
- * @param {Function} callbacks.onStatusChange — (questionId, newStatus) => void
- * @param {Function} callbacks.onEdit — (questionId) => void
- * @param {Function} callbacks.onToggle — (questionId, expanded) => void
- * @param {Function} [callbacks.renderAnswer] — async (container, markdown) => void
- * @returns {{ update: Function, expand: Function, collapse: Function, destroy: Function, el: HTMLElement }}
- */
-export function createQuestionCard(container, question, progress, callbacks) {
-  const {
-    onStatusChange = () => {},
-    onEdit = () => {},
-    onToggle = () => {},
-    renderAnswer,
-  } = callbacks || {};
+const states={
+  not_started:['Chưa học','circle'],learning:['Đang học','half'],review:['Cần ôn','repeat'],mastered:['Đã vững','check']
+};
+const paths={
+  circle:'<circle cx="12" cy="12" r="7.5"/>',
+  half:'<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor" stroke="none"/>',
+  repeat:'<path d="M19 8a8 8 0 1 0 .3 7M19 3v5h-5"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/>',
+  chevron:'<path d="m6 9 6 6 6-6"/>',focus:'<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>',
+  bookmark:'<path d="M6 4h12v16l-6-4-6 4V4z"/>',
+  edit:'<path d="m15.5 4.5 4 4L9 19l-5 1 1-5zM13.5 6.5l4 4"/>',
+  next:'<path d="M4 12h15m-6-6 6 6-6 6"/>',back:'<path d="M20 12H5m6-6-6 6 6 6"/>',
+};
+const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=text;return el;};
+function icon(key){const s=make('span','reader-icon');s.setAttribute('aria-hidden','true');s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+paths[key]+'</svg>';return s;}
+function btn(label,symbol,cls='',trailing=false){const b=make('button','reader-ctl '+cls);b.type='button';if(symbol&&!trailing)b.append(icon(symbol));b.append(document.createTextNode(label));if(symbol&&trailing)b.append(icon(symbol));return b;}
+let seq=0;
 
-  let expanded = false;
-  let answerRendered = false;
-
-  // ── Root element ───────────────────────────────────────────────
-  const card = document.createElement('div');
-  card.classList.add('question-card', 'fade-in');
-  card.dataset.questionId = question.id;
-  _applyStatusClass(card, progress.status);
-
-  // ── Header ─────────────────────────────────────────────────────
-  const header = document.createElement('div');
-  header.classList.add('question-header');
-
-  // Number circle
-  const numberEl = document.createElement('span');
-  numberEl.classList.add('question-number');
-  numberEl.textContent = question.number ?? '';
-
-  // Question text
-  const textEl = document.createElement('div');
-  textEl.classList.add('question-text');
-  textEl.textContent = question.text || '';
-
-  // Action buttons (visible on hover)
-  const actionsEl = document.createElement('div');
-  actionsEl.classList.add('question-actions');
-
-  const editIconBtn = document.createElement('button');
-  editIconBtn.classList.add('icon-btn');
-  editIconBtn.title = 'Edit answer';
-  editIconBtn.innerHTML = '✏️';
-  editIconBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    onEdit(question.id);
-  });
-  actionsEl.appendChild(editIconBtn);
-
-  header.appendChild(numberEl);
-  header.appendChild(textEl);
-  header.appendChild(actionsEl);
-
-  // Toggle answer on header click
-  header.addEventListener('click', () => {
-    expanded ? collapse() : expand();
-  });
-
-  // ── Answer section (initially hidden) ─────────────────────────
-  const answerSection = document.createElement('div');
-  answerSection.classList.add('answer-section');
-
-  const answerContent = document.createElement('div');
-  answerContent.classList.add('answer-content');
-
-  // Toolbar inside answer
-  const toolbar = document.createElement('div');
-  toolbar.classList.add('answer-toolbar');
-
-  const toolbarLeft = document.createElement('div');
-  toolbarLeft.classList.add('answer-toolbar-left');
-
-  // Status pills
-  const statuses = [
-    { key: 'not_started', label: '⭘ Not Started', cls: 'not-started' },
-    { key: 'learning',    label: '📖 Learning',    cls: 'learning' },
-    { key: 'review',      label: '🔄 Review',      cls: 'review' },
-    { key: 'mastered',    label: '✅ Mastered',     cls: 'mastered' },
-  ];
-
-  const pillEls = {};
-  statuses.forEach(({ key, label, cls }) => {
-    const pill = document.createElement('button');
-    pill.classList.add('status-pill', cls);
-    if (progress.status === key) pill.classList.add('active');
-    pill.textContent = label;
-    pill.addEventListener('click', () => {
-      _setActivePill(key);
-      onStatusChange(question.id, key);
-    });
-    toolbarLeft.appendChild(pill);
-    pillEls[key] = pill;
-  });
-
-  const toolbarRight = document.createElement('div');
-  toolbarRight.classList.add('answer-toolbar-right');
-
-  const editBtn = document.createElement('button');
-  editBtn.classList.add('edit-btn');
-  editBtn.innerHTML = '✏️ Edit';
-  editBtn.addEventListener('click', () => onEdit(question.id));
-  toolbarRight.appendChild(editBtn);
-
-  toolbar.appendChild(toolbarLeft);
-  toolbar.appendChild(toolbarRight);
-
-  // Answer body (markdown will be rendered here)
-  const answerBody = document.createElement('div');
-  answerBody.classList.add('markdown-body');
-
-  answerContent.appendChild(toolbar);
-  answerContent.appendChild(answerBody);
-  answerSection.appendChild(answerContent);
-
-  // Assemble card
-  card.appendChild(header);
-  card.appendChild(answerSection);
-
-  container.appendChild(card);
-
-  // ── Internal helpers ───────────────────────────────────────────
-
-  function _applyStatusClass(el, status) {
-    el.classList.remove('status-mastered', 'status-review', 'status-learning');
-    if (status === 'mastered') el.classList.add('status-mastered');
-    else if (status === 'review') el.classList.add('status-review');
-    else if (status === 'learning') el.classList.add('status-learning');
+export function createQuestionCard(container,question,progress={},callbacks={}) {
+  const root=make('article','study-question'+(callbacks.focused?' question-focused':''));
+  root.dataset.questionId=question.id;
+  const id='reader-question-'+(++seq), body=make('div','question-panel');body.id=id;body.hidden=true;
+  const header=make(callbacks.focused?'div':'button','question-header');if(!callbacks.focused)header.type='button';
+  if(!callbacks.focused){header.setAttribute('aria-controls',id);header.setAttribute('aria-expanded','false');}
+  const number=make('span','question-index',String(question.index??question.number??'').padStart(2,'0'));
+  const title=make(callbacks.focused?'h1':'span','question-text',question.text);if(callbacks.focused)title.tabIndex=-1;const status=make('span','reader-status');
+  const headerWrap=make('div','question-header-wrap'), copy=make(callbacks.focused?'div':'span','question-copy');
+  const tags=make('span','question-meta'), difficulty=normalizeDifficulty(question);
+  if(difficulty){
+    const tag=make('span','question-tag difficulty-tag',difficultyLabels[difficulty]);
+    tag.dataset.difficulty=difficulty; tags.append(tag);
   }
+  for(const tag of metadataTags(question)) tags.append(make('span','question-tag hashtag','#'+tag));
+  if(question.isFrequent===true) tags.append(make('span','question-tag frequent-tag','Hay gặp'));
+  copy.append(title);if(tags.childElementCount)copy.append(tags);
+  header.append(number,copy,status);if(!callbacks.focused)header.append(icon('chevron'));
+  const bookmark=make('button','question-bookmark');
+  bookmark.type='button';bookmark.setAttribute('aria-label','Lưu câu hỏi: '+question.text);
+  bookmark.append(icon('bookmark'));
+  bookmark.disabled=typeof callbacks.onBookmark!=='function';
+  headerWrap.append(header,bookmark);
+  root.append(headerWrap,body);container.append(root);
+  const tools=make('div','question-reader-tools'), focus=btn('Đọc tập trung','focus'), edit=btn('Chỉnh sửa','edit');
 
-  function _setActivePill(activeKey) {
-    Object.entries(pillEls).forEach(([key, pill]) => {
-      pill.classList.toggle('active', key === activeKey);
-    });
-    _applyStatusClass(card, activeKey);
+  if(!callbacks.focused) tools.append(focus);
+  tools.append(edit);
+  const contents=make('div','question-answer'), actions=make('div','question-grading');
+  const review=btn('Cần ôn','repeat','quick-status'), mastered=btn('Đã vững','check','quick-status');
+  const select=make('select','reader-status-select');select.setAttribute('aria-label','Đổi trạng thái');
+  for(const [value,[label]] of Object.entries(states))select.append(new Option(label,value));
+  const selectWrap=make('label','reader-status-wrap');
+  selectWrap.append(make('span','reader-status-caption','Đổi trạng thái'),select);
+  const next=btn(callbacks.isGuide?'Bài tiếp theo':'Câu tiếp','next','question-next',true);
+  if(!callbacks.isGuide)actions.append(review,mastered); actions.append(selectWrap,next);
+  const end=make('div','reader-list-end');end.hidden=true;
+  const all=btn('Xem tất cả');end.append(make('span','',callbacks.isGuide?'Đã hết bài trong bộ lọc.':'Đã hết câu trong bộ lọc.'),all);
+  const panelStack=make('div','question-panel-stack'); panelStack.append(tools,contents,actions,end);body.append(panelStack);
+  const call=(name,...args)=>callbacks[name]?.(question.id,...args);
+  let opened=false, dead=false, generation=0, searchTicket=0, viewer=null, pending=null;
+  function update(p){
+    const key=p?.status in states?p.status:'not_started';
+    const [label,symbol]=states[key]; root.dataset.status=key;status.dataset.status=key;
+    status.replaceChildren(icon(symbol),document.createTextNode(label));select.value=key;
+    review.setAttribute('aria-pressed',String(key==='review'));mastered.setAttribute('aria-pressed',String(key==='mastered'));
   }
-
-  async function _renderAnswerContent() {
-    if (answerRendered) return;
-    const markdown = question.answer;
-    if (!markdown) {
-      answerBody.innerHTML = `
-        <div class="no-answer">
-          <span class="no-answer-icon">📝</span>
-          <span class="no-answer-text">No answer yet. Click Edit to add one.</span>
-          <button class="add-answer-btn">+ Add Answer</button>
-        </div>
-      `;
-      const addBtn = answerBody.querySelector('.add-answer-btn');
-      if (addBtn) addBtn.addEventListener('click', () => onEdit(question.id));
-    } else if (typeof renderAnswer === 'function') {
-      await renderAnswer(answerBody, markdown);
-    } else {
-      answerBody.textContent = markdown;
+  update(progress);
+  let bookmarked=false;
+  function setBookmarked(value){
+    bookmarked=value===true;
+    root.dataset.bookmarked=String(bookmarked);
+    bookmark.setAttribute('aria-pressed',String(bookmarked));
+    bookmark.title=bookmarked?'Bỏ lưu câu hỏi':'Lưu câu hỏi';
+  }
+  setBookmarked(callbacks.bookmarked ?? (question.bookmarked===true));
+  bookmark.onclick=()=>call('onBookmark',!bookmarked);
+  function grade(key){call('onStatusChange',key);}
+  function setEndOfList(value){end.hidden=!value;next.hidden=Boolean(value);}
+  setEndOfList(Boolean(callbacks.endOfList));
+  if(!callbacks.focused)header.onclick=()=>call('onToggle',!opened);
+  focus.onclick=()=>call('onFocus');edit.onclick=()=>call('onEdit');
+  next.onclick=()=>call('onNext');all.onclick=()=>call('onShowAll');
+  select.onchange=()=>{const key=select.value;select.value=root.dataset.status;grade(key);};
+  review.onclick=()=>grade('review');mastered.onclick=()=>grade('mastered');
+  function discardViewer(){viewer?.destroy();viewer=null;contents.replaceChildren();}
+  function load(rawPromise,restore) {
+    const version=++generation;
+    discardViewer();
+    const waiting=make('div','reader-waiting','Đang tải đáp án…');waiting.setAttribute('role','status');contents.replaceChildren(waiting);
+    const live=()=>!dead && opened && generation===version && root.isConnected;
+    const task=(async()=>{
+      try{
+        const markdown=await rawPromise;
+        if(!live())return;
+        if(typeof markdown!=='string')throw Error('unavailable');
+        contents.replaceChildren();viewer=createAnswerViewer(contents,markdown,{
+          title:question.text,focusMode:callbacks.focused,
+          onHeading:key=>{if(live())call('onHeading',key);}
+        });
+        await viewer.ready;
+        if(restore && live())await viewer.reveal({heading:restore});
+      }catch{
+        if(!live())return;
+        discardViewer();const box=make('div','reader-error'),label=make('p','','Không tải được đáp án. Tiến độ của bạn vẫn được giữ nguyên.');
+        label.setAttribute('role','alert');const retry=btn('Thử lại');
+        retry.onclick=()=>load(getAnswer(question.id));box.append(label,retry);contents.append(box);
+      }
+    })();
+    pending=task;return task;
+  }
+  function showTitleMatch(query) {
+    title.textContent=question.text;const hit=findSearchRange(question.text,query);
+    if(!hit)return false;
+    const [start,end]=hit;title.replaceChildren(document.createTextNode(question.text.slice(0,start)),
+      make('mark','reader-match',question.text.slice(start,end)),document.createTextNode(question.text.slice(end)));
+    (callbacks.focused?title:header).focus({preventScroll:true});header.scrollIntoView({block:'center',behavior:'instant'});return true;
+  }
+  async function expand(options={}) {
+    const ticket=++searchTicket;
+    if(dead)return false;
+    if(!opened){
+      opened=true;if(!callbacks.focused)header.setAttribute('aria-expanded','true');root.classList.add('is-open');body.classList.toggle('question-panel-enter',!options.query&&!options.heading);body.hidden=false;load(getAnswer(question.id));
     }
-    answerRendered = true;
+    await pending;
+    if(ticket!==searchTicket || !opened || dead || !root.isConnected)return false;
+    if(options.query && options.matchIn==='question')return showTitleMatch(options.query);
+    if(viewer && (options.heading || options.query))return viewer.reveal(options);
+    return false;
   }
-
-  // ── Public methods ─────────────────────────────────────────────
-
-  async function expand() {
-    if (expanded) return;
-    expanded = true;
-    card.classList.add('expanded');
-    answerSection.classList.add('expanded');
-    await _renderAnswerContent();
-    onToggle(question.id, true);
+  function collapse(){
+    ++generation;++searchTicket;opened=false;pending=null;discardViewer();body.hidden=true;body.classList.remove('question-panel-enter');
+    root.classList.remove('is-open');if(!callbacks.focused)header.setAttribute('aria-expanded','false');title.textContent=question.text;
   }
-
-  function collapse() {
-    if (!expanded) return;
-    expanded = false;
-    card.classList.remove('expanded');
-    answerSection.classList.remove('expanded');
-    onToggle(question.id, false);
-  }
-
-  return {
-    el: card,
-
-    expand,
-    collapse,
-
-    /**
-     * Update progress state (re-apply status pills + card class).
-     * @param {object} newProgress
-     */
-    update(newProgress) {
-      if (newProgress && newProgress.status) {
-        _setActivePill(newProgress.status);
-      }
+  return {el:root,header:callbacks.focused?title:header,expand,collapse,update,setBookmarked,setEndOfList,
+    async refreshAnswer(markdown){
+      if(!opened)return;
+      const version=++searchTicket, value=markdown===undefined?await getAnswer(question.id):markdown;
+      if(dead || !opened || version!==searchTicket)return;
+      if(viewer && typeof value==='string')return viewer.update(value);
+      return load(Promise.resolve(value));
     },
-
-    /**
-     * Force re-render of the answer content (e.g. after editing).
-     */
-    async refreshAnswer(newMarkdown) {
-      if (newMarkdown !== undefined) {
-        question.answer = newMarkdown;
-      }
-      answerRendered = false;
-      answerBody.innerHTML = '';
-      await _renderAnswerContent();
-    },
-
-    destroy() {
-      card.remove();
-    },
-  };
+    destroy(){dead=true;collapse();root.remove();}};
 }

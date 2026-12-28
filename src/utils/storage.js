@@ -12,7 +12,7 @@
  * }
  */
 
-const defaultAnswerFiles = import.meta.glob('../data/answers/**/*.md', { query: '?raw', import: 'default' });
+const defaultAnswerPaths = new Set(Object.keys(import.meta.glob('../data/answers/**/*.md', {query:'?raw', import:'default'})));
 
 const PREFIX = 'interview_prep_';
 const KEYS = {
@@ -46,8 +46,10 @@ function readJSON(key, fallback = null) {
 function writeJSON(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch (e) {
-    console.error('[storage] write failed:', e);
+    console.warn('[storage] write failed:', e);
+    return false;
   }
 }
 
@@ -83,12 +85,13 @@ export function setProgress(questionId, data) {
     ...DEFAULT_PROGRESS,
     ...all[questionId],
     ...data,
+    reviewCount: data.reviewCount ?? ((Number(all[questionId]?.reviewCount) || 0) + 1),
     lastReviewed: Date.now(),
   };
-  writeJSON(KEYS.progress, all);
-
-  // Also bump daily review stats
+  if (!writeJSON(KEYS.progress, all)) return false;
   _bumpDailyStat();
+  window.dispatchEvent(new CustomEvent('study:progress', {detail:{id:questionId, progress:all[questionId], allProgress:all}}));
+  return true;
 }
 
 /**
@@ -97,6 +100,27 @@ export function setProgress(questionId, data) {
  */
 export function getAllProgress() {
   return readJSON(KEYS.progress, {});
+}
+
+/** Unique items by curriculum scope; unlike dailyCounts, repeated grades never inflate these counts. */
+export function summarizeProgress(data, progress = getAllProgress()) {
+  const counts = () => ({total:0,reviewed:0,not_started:0,learning:0,review:0,mastered:0});
+  const out = {practice:counts(),guides:counts(),cards:{},sections:{}};
+  for (const card of data.cards || data) {
+    const scope = card.type === 'guide' ? out.guides : out.practice;
+    const group = out.cards[card.id] = counts();
+    for (const section of card.sections) {
+      const topic = out.sections[section.id] = counts();
+      for (const {id} of section.questions) {
+        const status = progress[id]?.status;
+        const key = ['learning','review','mastered'].includes(status) ? status : 'not_started';
+        for (const n of [scope,group,topic]) {
+          n.total++; n[key]++; if (key !== 'not_started') n.reviewed++;
+        }
+      }
+    }
+  }
+  return out;
 }
 
 // ── Answers ──────────────────────────────────────────────────────
@@ -111,7 +135,7 @@ export function hasAnswer(questionId) {
   if (all[questionId] !== undefined && all[questionId] !== null) return true;
 
   const path = `../data/answers/${questionId}.md`;
-  return !!defaultAnswerFiles[path];
+  return defaultAnswerPaths.has(path);
 }
 
 /**
@@ -126,17 +150,12 @@ export async function getAnswer(questionId) {
   }
 
   const path = `../data/answers/${questionId}.md`;
-  const loader = defaultAnswerFiles[path];
-  if (loader) {
-    try {
-      const markdown = await loader();
-      return markdown;
-    } catch (err) {
-      console.error(`[storage] Failed to dynamic-load answer for ${questionId}:`, err);
-      return null;
-    }
+  try {
+    const {loadDefaultAnswer} = await import('./default-answers.js');
+    return await loadDefaultAnswer(path);
+  } catch (err) {
+    console.error('[storage] Failed to load answer for '+questionId, err);
   }
-
   return null;
 }
 
@@ -148,7 +167,9 @@ export async function getAnswer(questionId) {
 export function setAnswer(questionId, markdown) {
   const all = readJSON(KEYS.answers, {});
   all[questionId] = markdown;
-  writeJSON(KEYS.answers, all);
+  if (!writeJSON(KEYS.answers, all)) return false;
+  window.dispatchEvent(new CustomEvent('study:answer', {detail:{id:questionId,markdown}}));
+  return true;
 }
 
 /**
@@ -182,7 +203,7 @@ export function getSettings() {
  */
 export function setSettings(settings) {
   const current = getSettings();
-  writeJSON(KEYS.settings, { ...current, ...settings });
+  return writeJSON(KEYS.settings, { ...current, ...settings });
 }
 
 // ── Stats (daily review tracking) ────────────────────────────────
@@ -280,6 +301,7 @@ export const storage = {
   getProgress,
   setProgress,
   getAllProgress,
+  summarizeProgress,
   hasAnswer,
   getAnswer,
   setAnswer,
@@ -290,4 +312,3 @@ export const storage = {
   exportData,
   importData
 };
-

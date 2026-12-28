@@ -1,373 +1,130 @@
-/**
- * answer-editor.js — Markdown editor with live preview
- *
- * Split-pane layout: textarea (left) + live preview (right).
- * Includes a formatting toolbar, Tab / auto-indent support,
- * real-time preview, auto-save to LocalStorage, and Save/Cancel
- * action buttons.
- *
- * CSS classes used (defined in style.css):
- *   .modal, .modal-content, .modal-header, .modal-title, .modal-close,
- *   .modal-body, .editor-layout, .editor-pane, .editor-pane-header,
- *   .editor-toolbar, .editor-toolbar-btn, .editor-textarea,
- *   .editor-preview, .markdown-body, .editor-footer,
- *   .btn, .btn-primary, .btn-secondary
- *
- * @module components/answer-editor
- */
+import { storage } from '../utils/storage.js';
+import { createAnswerViewer } from './answer-viewer.js';
+import { openDialog, el, button } from './dialog.js';
 
-import { renderMarkdown, initMermaidDiagrams } from '../utils/markdown-parser.js';
-
-/**
- * Create the answer editor modal.
- *
- * @param {HTMLElement} container — element to append the modal to (usually document.body)
- * @param {string} initialContent — starting Markdown text
- * @param {Function} onSave — (markdownString) => void
- * @param {Function} onCancel — () => void
- * @returns {{ destroy: Function, getContent: Function }}
- */
-export function createAnswerEditor(container, initialContent, onSave, onCancel) {
-  let autoSaveTimer = null;
-  const AUTOSAVE_KEY = 'interview_prep_editor_draft';
-
-  // ── Modal overlay ──────────────────────────────────────────────
-  const modal = document.createElement('div');
-  modal.classList.add('modal');
-
-  const modalContent = document.createElement('div');
-  modalContent.classList.add('modal-content');
-
-  // ── Header ─────────────────────────────────────────────────────
-  const modalHeader = document.createElement('div');
-  modalHeader.classList.add('modal-header');
-
-  const title = document.createElement('span');
-  title.classList.add('modal-title');
-  title.textContent = 'Edit Answer';
-
-  const closeBtn = document.createElement('button');
-  closeBtn.classList.add('modal-close');
-  closeBtn.innerHTML = '✕';
-  closeBtn.addEventListener('click', _handleCancel);
-
-  modalHeader.appendChild(title);
-  modalHeader.appendChild(closeBtn);
-
-  // ── Body ───────────────────────────────────────────────────────
-  const modalBody = document.createElement('div');
-  modalBody.classList.add('modal-body');
-  modalBody.style.padding = '0';
-  modalBody.style.overflow = 'hidden';
-  modalBody.style.display = 'flex';
-  modalBody.style.flexDirection = 'column';
-
-  // Mobile Tabs
-  const mobileTabs = document.createElement('div');
-  mobileTabs.classList.add('mobile-tabs');
-  
-  const tabEditor = document.createElement('div');
-  tabEditor.classList.add('mobile-tab', 'active');
-  tabEditor.textContent = 'Markdown';
-  
-  const tabPreview = document.createElement('div');
-  tabPreview.classList.add('mobile-tab');
-  tabPreview.textContent = 'Preview';
-  
-  mobileTabs.appendChild(tabEditor);
-  mobileTabs.appendChild(tabPreview);
-  modalBody.appendChild(mobileTabs);
-
-  // Toolbar
-  const toolbar = _createToolbar();
-
-  // Editor layout (grid: left = editor, right = preview)
-  const editorLayout = document.createElement('div');
-  editorLayout.classList.add('editor-layout');
-
-  // Left pane — editor
-  const editorPane = document.createElement('div');
-  editorPane.classList.add('editor-pane');
-
-  const editorHeader = document.createElement('div');
-  editorHeader.classList.add('editor-pane-header');
-  editorHeader.textContent = 'Markdown';
-
-  const textarea = document.createElement('textarea');
-  textarea.classList.add('editor-textarea');
-  textarea.value = initialContent || '';
-  textarea.placeholder = 'Write your answer in Markdown…';
-  textarea.spellcheck = false;
-
-  editorPane.appendChild(editorHeader);
-  editorPane.appendChild(toolbar);
-  editorPane.appendChild(textarea);
-
-  // Right pane — preview
-  const previewPane = document.createElement('div');
-  previewPane.classList.add('editor-pane', 'hide-on-mobile');
-
-  const previewHeader = document.createElement('div');
-  previewHeader.classList.add('editor-pane-header');
-  previewHeader.textContent = 'Preview';
-
-  const previewBody = document.createElement('div');
-  previewBody.classList.add('editor-preview', 'markdown-body');
-
-  previewPane.appendChild(previewHeader);
-  previewPane.appendChild(previewBody);
-
-  editorLayout.appendChild(editorPane);
-  editorLayout.appendChild(previewPane);
-
-  // Toggle logic for mobile
-  tabEditor.addEventListener('click', () => {
-    tabEditor.classList.add('active');
-    tabPreview.classList.remove('active');
-    editorPane.classList.remove('hide-on-mobile');
-    previewPane.classList.add('hide-on-mobile');
-  });
-
-  tabPreview.addEventListener('click', () => {
-    tabPreview.classList.add('active');
-    tabEditor.classList.remove('active');
-    previewPane.classList.remove('hide-on-mobile');
-    editorPane.classList.add('hide-on-mobile');
-  });
-
-  modalBody.appendChild(editorLayout);
-
-  // ── Footer ─────────────────────────────────────────────────────
-  const footer = document.createElement('div');
-  footer.classList.add('editor-footer');
-
-  const autosaveLabel = document.createElement('span');
-  autosaveLabel.style.cssText = 'font-size:var(--text-xs);color:var(--text-muted);margin-right:auto;';
-  autosaveLabel.textContent = '';
-
-  const cancelBtn = document.createElement('button');
-  cancelBtn.classList.add('btn', 'btn-secondary');
-  cancelBtn.textContent = 'Cancel';
-  cancelBtn.addEventListener('click', _handleCancel);
-
-  const saveBtn = document.createElement('button');
-  saveBtn.classList.add('btn', 'btn-primary');
-  saveBtn.textContent = 'Save';
-  saveBtn.addEventListener('click', _handleSave);
-
-  footer.appendChild(autosaveLabel);
-  footer.appendChild(cancelBtn);
-  footer.appendChild(saveBtn);
-
-  // ── Assemble ───────────────────────────────────────────────────
-  modalContent.style.height = '85vh'; // Ensure layout fits nicely
-  modalContent.appendChild(modalHeader);
-  modalContent.appendChild(modalBody);
-  modalContent.appendChild(footer);
-  modal.appendChild(modalContent);
-  container.appendChild(modal);
-
-  // ── Preview debounce & auto-save ───────────────────────────────
-  let previewTimeout = null;
-
-  textarea.addEventListener('input', () => {
-    clearTimeout(previewTimeout);
-    previewTimeout = setTimeout(() => _updatePreview(), 300);
-  });
-
-  // Tab support inside textarea
-  textarea.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      _insertAtCursor('  ');
-    }
-    // Ctrl+S → save
-    if (e.key === 's' && (e.ctrlKey || e.metaKey)) {
-      e.preventDefault();
-      _handleSave();
-    }
-  });
-
-  // Synced scrolling
-  let isSyncingLeft = false;
-  let isSyncingRight = false;
-  
-  textarea.addEventListener('scroll', () => {
-    if (!isSyncingLeft) {
-      isSyncingRight = true;
-      const percentage = textarea.scrollTop / (textarea.scrollHeight - textarea.clientHeight);
-      previewBody.scrollTop = percentage * (previewBody.scrollHeight - previewBody.clientHeight);
-    }
-    isSyncingLeft = false;
-  });
-
-  previewBody.addEventListener('scroll', () => {
-    if (!isSyncingRight) {
-      isSyncingLeft = true;
-      const percentage = previewBody.scrollTop / (previewBody.scrollHeight - previewBody.clientHeight);
-      textarea.scrollTop = percentage * (textarea.scrollHeight - textarea.clientHeight);
-    }
-    isSyncingRight = false;
-  });
-
-  // Close on backdrop click
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) _handleCancel();
-  });
-
-  // Close on Escape
-  const _escHandler = (e) => {
-    if (e.key === 'Escape') _handleCancel();
-  };
-  document.addEventListener('keydown', _escHandler);
-
-  // Initial preview render
-  _updatePreview();
-
-  // Start auto-save timer (every 5 seconds)
-  autoSaveTimer = setInterval(() => {
+/** One draft and one rendering pipeline on desktop or mobile. */
+export function openAnswerEditor({question,onSaved,trigger}) {
+  let initial='',textarea=null,viewer=null,timer,saveBtn,copyBtn,feedback,pane,confirmation=null;
+  let loadGeneration=0,dirty=false;
+  const draftKey='interview_prep_editor_draft:'+question.id;
+  const dialog=openDialog({title:'Chỉnh sửa đáp án',className:'editor-dialog',trigger,onRequestClose:requestClose,onClosed:()=>{
+    ++loadGeneration;clearTimeout(timer);viewer?.destroy();confirmation?.close();
+  }});
+  function remember() {
     try {
-      localStorage.setItem(AUTOSAVE_KEY, textarea.value);
-      autosaveLabel.textContent = 'Auto-saved draft ✓';
-      setTimeout(() => { autosaveLabel.textContent = ''; }, 2000);
-    } catch { /* quota exceeded — ignore */ }
-  }, 5000);
-
-  // ── Toolbar creation ───────────────────────────────────────────
-
-  function _createToolbar() {
-    const bar = document.createElement('div');
-    bar.classList.add('editor-toolbar');
-
-    const tools = [
-      { label: 'B',  title: 'Bold',            action: () => _wrapSelection('**', '**') },
-      { label: 'I',  title: 'Italic',           action: () => _wrapSelection('*', '*') },
-      { label: '<>', title: 'Inline code',       action: () => _wrapSelection('`', '`') },
-      { label: '```',title: 'Code block',        action: () => _insertBlock('```java\n', '\n```') },
-      { label: 'H',  title: 'Heading',          action: () => _insertAtCursor('\n## ') },
-      { label: '•',  title: 'Bulleted list',    action: () => _insertAtCursor('\n- ') },
-      { label: '1.',  title: 'Numbered list',    action: () => _insertAtCursor('\n1. ') },
-      { label: '❝',  title: 'Blockquote',       action: () => _insertAtCursor('\n> ') },
-      { label: '⊞',  title: 'Table',            action: _insertTable },
-      { label: '⎔',  title: 'Mermaid diagram',  action: _insertMermaid },
-    ];
-
-    tools.forEach(({ label, title, action }) => {
-      const btn = document.createElement('button');
-      btn.classList.add('editor-toolbar-btn');
-      btn.textContent = label;
-      btn.title = title;
-      btn.type = 'button';
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        action();
-        textarea.focus();
-      });
-      bar.appendChild(btn);
-    });
-
-    return bar;
+      if(dirty) sessionStorage.setItem(draftKey,JSON.stringify({source:initial,text:textarea.value}));
+      else sessionStorage.removeItem(draftKey);
+    } catch { /* The open textarea remains the authoritative draft. */ }
   }
-
-  // ── Text manipulation helpers ──────────────────────────────────
-
-  function _insertAtCursor(text) {
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const val = textarea.value;
-    textarea.value = val.slice(0, start) + text + val.slice(end);
-    textarea.selectionStart = textarea.selectionEnd = start + text.length;
-    textarea.dispatchEvent(new Event('input'));
+  function forget() {try {sessionStorage.removeItem(draftKey);} catch { /* May be disabled. */ }}
+  function requestClose() {
+    if (!dirty) {dialog.close();return;}
+    if(confirmation) return;
+    confirmation=openDialog({title:'Lưu thay đổi trước khi đóng?',className:'confirm-dialog',onClosed:()=>{confirmation=null;}});
+    const row=el('div','tool-actions');
+    row.append(button('Lưu và đóng',()=>{confirmation.close();save();},'tool-primary'),button('Bỏ thay đổi',()=>{confirmation.close();forget();dirty=false;dialog.close();}),button('Tiếp tục sửa',()=>confirmation.close()));
+    confirmation.body.append(el('p','tool-lead','Bản đang soạn khác với đáp án đã lưu.'),row);
   }
-
-  function _wrapSelection(before, after) {
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const val = textarea.value;
-    const selected = val.slice(start, end) || 'text';
-    const replacement = before + selected + after;
-    textarea.value = val.slice(0, start) + replacement + val.slice(end);
-    textarea.selectionStart = start + before.length;
-    textarea.selectionEnd = start + before.length + selected.length;
-    textarea.dispatchEvent(new Event('input'));
-  }
-
-  function _insertBlock(before, after) {
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const val = textarea.value;
-    const selected = val.slice(start, end) || '// code here';
-    const replacement = before + selected + after;
-    textarea.value = val.slice(0, start) + replacement + val.slice(end);
-    textarea.selectionStart = start + before.length;
-    textarea.selectionEnd = start + before.length + selected.length;
-    textarea.dispatchEvent(new Event('input'));
-  }
-
-  function _insertTable() {
-    _insertAtCursor(
-      '\n| Column 1 | Column 2 | Column 3 |\n' +
-      '|----------|----------|----------|\n' +
-      '| Cell 1   | Cell 2   | Cell 3   |\n' +
-      '| Cell 4   | Cell 5   | Cell 6   |\n'
-    );
-  }
-
-  function _insertMermaid() {
-    _insertAtCursor(
-      '\n```mermaid\ngraph TD\n    A[Start] --> B{Decision}\n    B -->|Yes| C[Action 1]\n    B -->|No| D[Action 2]\n    C --> E[End]\n    D --> E\n```\n'
-    );
-  }
-
-  // ── Preview render ─────────────────────────────────────────────
-
-  async function _updatePreview() {
-    const md = textarea.value;
-    if (!md.trim()) {
-      previewBody.innerHTML = '<p style="color:var(--text-muted);font-style:italic;">Preview will appear here…</p>';
-      return;
+  function save() {
+    if (!textarea || !dialog.isTop()) return;
+    clearTimeout(timer);
+    if (!dirty) {forget();dialog.close(); return;}
+    const text=textarea.value;
+    const ok=storage.setAnswer(question.id,text);
+    if(!ok) {
+      feedback.textContent='Không lưu được đáp án. Bản nháp vẫn còn ở đây: sao chép nội dung hoặc thử lưu lại.';
+      feedback.classList.add('tool-error');saveBtn.textContent='Thử lưu lại';copyBtn.hidden=false;
+      remember();dialog.announce(feedback.textContent);renderPreview();return;
     }
-    const html = await renderMarkdown(md);
-    previewBody.innerHTML = html;
-    await initMermaidDiagrams(previewBody);
+    dirty=false;forget();dialog.close();onSaved?.(text);
+    // Status survives unmount of the editor; don't announce success on a quota failure.
+    window.dispatchEvent(new CustomEvent('study:notice',{detail:'Đã lưu đáp án trên trình duyệt này.'}));
   }
-
-  // ── Action handlers ────────────────────────────────────────────
-
-  function _handleSave() {
-    const content = textarea.value;
-    _cleanup();
-    if (typeof onSave === 'function') onSave(content);
+  let previewVersion=0;
+  async function renderPreview() {
+    if(!textarea || !dialog.element.open) return;
+    const version=++previewVersion;
+    try {
+      if(!viewer) viewer=createAnswerViewer(pane,textarea.value,{title:question.text,full:true});
+      else viewer.update(textarea.value);
+      await viewer.ready;
+    } catch {
+      if(version!==previewVersion || !dialog.element.open) return;
+      viewer?.destroy();viewer=null;
+      pane.replaceChildren(el('p','tool-error','Chưa thể dựng bản xem trước. Nội dung đang soạn vẫn được giữ nguyên.'));
+    }
   }
-
-  function _handleCancel() {
-    _cleanup();
-    if (typeof onCancel === 'function') onCancel();
+  function changes() {
+    dirty=textarea.value!==initial;
+    if(!feedback.classList.contains('tool-error')) feedback.textContent=dirty?'Có thay đổi chưa lưu.':'Đáp án chưa thay đổi.';
+    remember();clearTimeout(timer);timer=setTimeout(renderPreview,180);
   }
-
-  function _cleanup() {
-    clearInterval(autoSaveTimer);
-    clearTimeout(previewTimeout);
-    document.removeEventListener('keydown', _escHandler);
-    try { localStorage.removeItem(AUTOSAVE_KEY); } catch { /* ignore */ }
-    modal.remove();
+  function build(text) {
+    initial=text;
+    const host=dialog.body;host.replaceChildren();
+    const questionName=el('p','editor-question',question.text);
+    const note=el('p','tool-muted','Bản sửa chỉ lưu trên trình duyệt này.');
+    const grid=el('div','editor-grid');grid.dataset.tab='write';
+    const tabs=el('div','editor-tabs');tabs.setAttribute('aria-label','Chế độ trình sửa');
+    const write=el('section','editor-column editor-write'), preview=el('section','editor-column editor-read');
+    const writeHeading=el('h3','editor-subhead','Soạn Markdown'),readHeading=el('h3','editor-subhead','Xem trước');
+    write.append(writeHeading);preview.append(readHeading);
+    const a=button('Soạn',()=>switchTab('write')),b=button('Xem trước',()=>switchTab('read'));
+    function switchTab(id) {
+      grid.dataset.tab=id;a.setAttribute('aria-pressed',id==='write');b.setAttribute('aria-pressed',id==='read');
+      if(id==='read'){clearTimeout(timer);renderPreview();}
+    }
+    a.setAttribute('aria-pressed','true');b.setAttribute('aria-pressed','false');tabs.append(a,b);
+    const bar=el('div','editor-format');bar.setAttribute('role','group');bar.setAttribute('aria-label','Định dạng Markdown');
+    textarea=el('textarea','editor-textarea');textarea.setAttribute('aria-label','Nội dung đáp án Markdown');textarea.spellcheck=false;textarea.value=text;
+    const templates=[
+      ['B','In đậm','**','**','nội dung'],['I','In nghiêng','*','*','nội dung'],['<>','Mã trong dòng','`','`','code'],
+      ['{ }','Khối mã','\n```java\n','\n```\n','// Java'],['H','Tiêu đề','\n## ','','Tiêu đề'],
+      ['•','Danh sách','\n- ','','Mục'],['1.','Danh sách đánh số','\n1. ','','Mục'],
+      ['>','Trích dẫn','\n> ','','Trích dẫn'],['▦','Bảng','','','\n| Cột A | Cột B |\n|---|---|\n| A | B |\n'],
+      ['⇢','Sơ đồ Mermaid','\n```mermaid\n','\n```\n','flowchart LR\n  A --> B']
+    ];
+    for(const [symbol,label,before,after,sample] of templates) {
+      const control=button(symbol,()=>{
+        const from=textarea.selectionStart,to=textarea.selectionEnd,selected=textarea.value.slice(from,to)||sample;
+        textarea.setRangeText(before+selected+after,from,to,'end');
+        textarea.setSelectionRange(from+before.length,from+before.length+selected.length);
+        textarea.focus();changes();
+      },'format-button');control.title=label;control.setAttribute('aria-label',label);bar.append(control);
+    }
+    textarea.addEventListener('input',changes);
+    pane=el('div','editor-preview');
+    write.append(bar,textarea);preview.append(pane);grid.append(write,preview);
+    const footer=el('div','editor-footer'),actions=el('div','tool-actions');
+    feedback=el('p','tool-muted','Ctrl/Cmd + S để lưu.');feedback.setAttribute('role','status');
+    saveBtn=button('Lưu đáp án',save,'tool-primary');
+    copyBtn=button('Sao chép bản nháp',async()=>{
+      const value=textarea.value;try{await navigator.clipboard.writeText(value);feedback.textContent='Đã sao chép bản nháp.';}
+      catch {switchTab('write');textarea.focus();textarea.select();feedback.textContent='Đã chọn bản nháp. Nhấn Ctrl/Cmd + C để sao chép.';}
+    });copyBtn.hidden=true;
+    actions.append(copyBtn,button('Hủy',requestClose),saveBtn);footer.append(feedback,actions);
+    host.append(questionName,note,tabs,grid,footer);
+    // Restore a scoped tab draft only when its original answer still matches.
+    try{
+      const draft=JSON.parse(sessionStorage.getItem(draftKey)||'null');
+      if(draft?.source===text && typeof draft.text==='string' && draft.text!==text) {
+        textarea.value=draft.text;dirty=true;feedback.textContent='Đã khôi phục bản nháp chưa lưu của câu này.';
+      }
+    }catch{ /* Invalid draft never supersedes the saved answer. */ }
+    renderPreview();textarea.focus({preventScroll:true});
   }
-
-  // ── Public API ─────────────────────────────────────────────────
-  return {
-    /**
-     * Get current editor content.
-     * @returns {string}
-     */
-    getContent() {
-      return textarea.value;
-    },
-
-    /**
-     * Tear down the editor modal.
-     */
-    destroy() {
-      _cleanup();
-    },
-  };
+  async function load() {
+    const token=++loadGeneration;
+    dialog.body.replaceChildren(el('p','tool-muted','Đang tải đáp án…'));
+    let text;
+    try {text=await storage.getAnswer(question.id);} catch {text=null;}
+    if(token!==loadGeneration || !dialog.element.open) return;
+    if(typeof text==='string') build(text);
+    else dialog.body.replaceChildren(el('p','tool-error','Chưa tải được đáp án gốc. Hãy thử lại để tránh ghi đè ngoài ý muốn.'),button('Thử tải lại',load));
+  }
+  dialog.element.addEventListener('keydown',e=>{
+    if(dialog.isTop() && (e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='s') {e.preventDefault();e.stopPropagation();save();}
+  });
+  load();
+  return dialog;
 }

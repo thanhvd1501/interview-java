@@ -1,0 +1,28 @@
+[
+  {
+    "engine": "chromium",
+    "checks": [
+      "390px drawer, keyboard dismissal, inert background",
+      "Actual Q1 technical table + rendered diagram, zoom and Escape",
+      "Light/dark switch preserves expanded body",
+      "Known damaged math: visible source and readable article",
+      "Cross-topic review filter retains newly mastered article until Next",
+      "Offline index failure leaves title search usable; Retry restores full index; symbols, keyboard selection",
+      "Reduced-motion environment and no horizontal page overflow"
+    ],
+    "version": "140.0.7339.186"
+  },
+  {
+    "engine": "firefox",
+    "checks": [
+      "390px drawer, keyboard dismissal, inert background",
+      "Actual Q1 technical table + rendered diagram, zoom and Escape",
+      "Light/dark switch preserves expanded body",
+      "Known damaged math: visible source and readable article",
+      "Cross-topic review filter retains newly mastered article until Next",
+      "Offline index failure leaves title search usable; Retry restores full index; symbols, keyboard selection",
+      "Reduced-motion environment and no horizontal page overflow"
+    ],
+    "version": "141.0"
+  }
+]

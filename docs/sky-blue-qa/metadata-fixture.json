@@ -1,0 +1,9 @@
+{
+  "browser": "Edg/159.0.4402.72",
+  "fixture": true,
+  "passed": [
+    "Optional metadata and no-field defaults: three valid difficulty tags, tags, frequent flag, filter combinations, source bookmark overridden locally"
+  ],
+  "sizes": [],
+  "errors": []
+}

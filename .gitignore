@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local rollback packages (build artifacts, not source)
+/artifacts/rollback/

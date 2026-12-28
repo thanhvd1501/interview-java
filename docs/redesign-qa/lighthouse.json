@@ -1,0 +1,64 @@
+{
+  "lighthouse": "12.8.2",
+  "browser": "Edg/159.0.4402.72",
+  "formFactor": "mobile",
+  "method": "simulate",
+  "externalHTTPS": "blocked",
+  "order": "alternating pair order; 5 cold navigations per version",
+  "runs": {
+    "before": [
+      {
+        "lcpMs": 7207,
+        "cls": 0.0260452797694634
+      },
+      {
+        "lcpMs": 7205,
+        "cls": 0.0260452797694634
+      },
+      {
+        "lcpMs": 7133,
+        "cls": 0.0260452797694634
+      },
+      {
+        "lcpMs": 7105,
+        "cls": 0.0260452797694634
+      },
+      {
+        "lcpMs": 7122,
+        "cls": 0.0260452797694634
+      }
+    ],
+    "after": [
+      {
+        "lcpMs": 2242,
+        "cls": 0
+      },
+      {
+        "lcpMs": 2172,
+        "cls": 0
+      },
+      {
+        "lcpMs": 2179,
+        "cls": 0
+      },
+      {
+        "lcpMs": 2311,
+        "cls": 0
+      },
+      {
+        "lcpMs": 2342,
+        "cls": 0
+      }
+    ]
+  },
+  "medians": {
+    "before": {
+      "lcpMs": 7133,
+      "cls": 0.0260452797694634
+    },
+    "after": {
+      "lcpMs": 2242,
+      "cls": 0
+    }
+  }
+}

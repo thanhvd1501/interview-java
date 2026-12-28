@@ -1,0 +1,42 @@
+/** Integration smoke through the production question route, in a fresh disposable profile. */
+import assert from 'node:assert/strict';
+import {launch} from './browser.mjs';
+const b=await launch(process.argv[2]||'dist',process.argv[3]||'/cv/');
+const q=id=>'#/question/'+id;
+const detail='.reader-detail-toggle';
+const timeout=setTimeout(()=>{console.error("Reader smoke timed out");process.exit(2);},120000);
+try {
+  console.log("reader: first mobile article");await b.size(320,700);await b.navigate(q('c1_s1_q1'));
+  await b.wait("document.querySelector('.reader-summary-title')?.textContent === 'Tóm tắt 30 giây'");
+  assert.equal(await b.evaluate("!!document.querySelector('h1.question-text')"),true);
+  assert.equal(await b.evaluate("document.querySelector('.reader-detail').hidden"),true);
+  assert.equal(await b.evaluate("!!document.querySelector('.reader-summary p, .reader-summary li')"),true);
+  assert.equal(await b.evaluate("!!performance.getEntriesByType('resource').find(e=>/\\/mermaid(?:\\.|-)/i.test(e.name))"),false);
+  console.log("reader: expand details");await b.click(detail);
+  await b.wait("document.querySelector('.reader-diagram-image svg')",20000);
+  assert.equal(await b.evaluate("!!document.querySelector('.reader-code pre')"),true);
+  assert.equal(await b.evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
+  const old=await b.evaluate("document.querySelector('.reader-diagram-image svg').id");
+  console.log("reader: theme");await b.click('#theme-toggle');await b.wait("document.querySelector('.reader-diagram-image svg')?.id !== "+JSON.stringify(old));
+  console.log("reader: zoom");await b.click('[data-reader-zoom]');await b.wait("document.querySelector('.reader-zoom[open] svg')");
+  await b.key('Escape');await b.wait("!document.querySelector('.reader-zoom') && document.querySelector('.reader-diagram-image svg')");
+  console.log('reader: real table at 320px');await b.navigate(q('c1_s10_q1'));await b.wait("document.querySelector('.reader-summary-title')");await b.click(detail);await b.wait("document.querySelector('.reader-table table')?.getBoundingClientRect().width > 0");assert.equal(await b.evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
+  console.log("reader: pool capacity formula");await b.navigate(q('c1_s4_q17'));await b.wait("document.querySelector('.reader-summary-title')");console.log("reader: expand details");await b.click(detail);
+  await b.wait("document.querySelector('.reader-math .katex')");
+  assert.equal(await b.evaluate("document.querySelector('.reader-detail').textContent.includes('DiscardPolicy')"),true);
+  console.log("reader: long article");await b.navigate(q('c1_s16_q14'));await b.wait("document.querySelector('.reader-summary-title')");console.log("reader: expand details");await b.click(detail);
+  assert.equal(await b.evaluate("document.documentElement.scrollWidth<=innerWidth && document.querySelector('.reader-detail').textContent.length>1000"),true);
+  const id='c1_s1_q1';await b.navigate(q(id));await b.wait("document.querySelector('h1.question-text')");const text=await b.evaluate("document.querySelector('h1.question-text').innerText");
+  const sample=['# '+text,'','## Tóm tắt','Bản tóm tắt.','','## Chi tiết','Dòng có **quả** táo.','','$$a^2+b^2=c^2$$','','$$x_{1$$','','~~~java','class Test {}','~~~','','~~~mermaid','khong-phai-do-thi','~~~','','Kết thúc.'].join('\n');
+  await b.evaluate("localStorage.setItem('interview_prep_answers',JSON.stringify({"+JSON.stringify(id)+":"+JSON.stringify(sample)+"}))");
+  await b.navigate(q(id));await b.wait("document.querySelector('.reader-summary')?.textContent.includes('Bản tóm tắt')");
+  console.log("reader: expand details");await b.click(detail);
+  await b.wait("document.querySelector('.reader-math .katex')");
+  await b.wait("document.querySelector('.reader-math-error pre')");
+  assert.equal(await b.evaluate("!!document.querySelector('[data-reader-copy]')"),true);
+  await b.wait("document.querySelector('.reader-source')?.open",15000);
+  assert.equal(await b.evaluate("document.querySelector('.reader-reading').textContent.includes('Kết thúc.')"),true);
+  assert.equal(await b.evaluate("document.querySelectorAll('.reader-reading h1').length"),0);
+  assert.deepEqual(b.errors,[]);
+  console.log('PASS reader: 320px / real summary, diagram, table, theme, zoom + Escape, malformed formula, long article, edited answer, valid KaTeX, code, invalid diagram fallback');
+}finally{await b.close();clearTimeout(timeout);}

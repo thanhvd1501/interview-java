@@ -1,0 +1,101 @@
+{
+  "method": "WCAG relative luminance; CSS tokens in src/styles/base.css (not a full accessibility audit)",
+  "pairs": [
+    {
+      "theme": "light",
+      "pair": "text/surface",
+      "ratio": 16.27,
+      "required": 4.5
+    },
+    {
+      "theme": "light",
+      "pair": "muted/surface",
+      "ratio": 6.36,
+      "required": 4.5
+    },
+    {
+      "theme": "light",
+      "pair": "on-accent/accent",
+      "ratio": 7.9,
+      "required": 4.5
+    },
+    {
+      "theme": "light",
+      "pair": "warning/warning-bg",
+      "ratio": 6.03,
+      "required": 4.5
+    },
+    {
+      "theme": "light",
+      "pair": "info/info-bg",
+      "ratio": 6.11,
+      "required": 4.5
+    },
+    {
+      "theme": "light",
+      "pair": "success/success-bg",
+      "ratio": 6.3,
+      "required": 4.5
+    },
+    {
+      "theme": "light",
+      "pair": "focus/surface",
+      "ratio": 7.9,
+      "required": 3
+    },
+    {
+      "theme": "light",
+      "pair": "border-strong/surface",
+      "ratio": 3.1,
+      "required": 3
+    },
+    {
+      "theme": "dark",
+      "pair": "text/surface",
+      "ratio": 15.03,
+      "required": 4.5
+    },
+    {
+      "theme": "dark",
+      "pair": "muted/surface",
+      "ratio": 8.96,
+      "required": 4.5
+    },
+    {
+      "theme": "dark",
+      "pair": "on-accent/accent",
+      "ratio": 8.9,
+      "required": 4.5
+    },
+    {
+      "theme": "dark",
+      "pair": "warning/warning-bg",
+      "ratio": 8.1,
+      "required": 4.5
+    },
+    {
+      "theme": "dark",
+      "pair": "info/info-bg",
+      "ratio": 6.99,
+      "required": 4.5
+    },
+    {
+      "theme": "dark",
+      "pair": "success/success-bg",
+      "ratio": 7.78,
+      "required": 4.5
+    },
+    {
+      "theme": "dark",
+      "pair": "focus/surface",
+      "ratio": 9.33,
+      "required": 3
+    },
+    {
+      "theme": "dark",
+      "pair": "border-strong/surface",
+      "ratio": 4.13,
+      "required": 3
+    }
+  ]
+}

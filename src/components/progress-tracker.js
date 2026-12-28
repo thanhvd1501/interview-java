@@ -1,241 +1,44 @@
-/**
- * progress-tracker.js — Progress tracking dashboard
- *
- * Renders an overview panel with:
- *   • Overall progress bar with percentage
- *   • Per-card progress bars
- *   • Stats cards: total reviewed, mastered, needs review, not started
- *   • Mini CSS bar chart — daily review count (last 7 days)
- *   • Review streak counter
- *
- * CSS classes used (defined in style.css):
- *   .stats-grid, .stats-card, .stats-card-value, .stats-card-label,
- *   .mastered, .review, .learning, .total,
- *   .stats-chart, .stats-chart-bar,
- *   .progress-bar, .progress-bar-fill
- *
- * @module components/progress-tracker
- */
+import { storage, summarizeProgress } from '../utils/storage.js';
+import { openDialog, el, button } from './dialog.js';
 
-import { getAllProgress, getStats } from '../utils/storage.js';
-
-/**
- * Create and render the progress tracker dashboard.
- *
- * @param {HTMLElement} container — element to render into
- * @param {object} questionsData — full questions data (cards → sections → questions)
- * @returns {{ update: Function, destroy: Function }}
- */
-export function createProgressTracker(container, questionsData) {
-
-  // ── Gather all question IDs ────────────────────────────────────
-
-  function _getAllQuestions() {
-    const questions = [];
-    const cards = questionsData.cards || questionsData;
-    cards.forEach(card => {
-      (card.sections || []).forEach(sec => {
-        (sec.questions || []).forEach(q => questions.push(q));
-      });
-    });
-    return questions;
-  }
-
-  // ── Compute statistics ─────────────────────────────────────────
-
-  function _computeStats() {
-    const allQ = _getAllQuestions();
-    const progress = getAllProgress();
-    const total = allQ.length;
-
-    let mastered = 0, review = 0, learning = 0, notStarted = 0;
-
-    allQ.forEach(q => {
-      const p = progress[q.id];
-      if (!p || p.status === 'not_started') notStarted++;
-      else if (p.status === 'mastered') mastered++;
-      else if (p.status === 'review') review++;
-      else if (p.status === 'learning') learning++;
-    });
-
-    const reviewed = mastered + review + learning;
-    const pct = total > 0 ? Math.round((reviewed / total) * 100) : 0;
-
-    return { total, mastered, review, learning, notStarted, reviewed, pct };
-  }
-
-  function _computeCardStats() {
-    const cards = questionsData.cards || questionsData;
-    const progress = getAllProgress();
-
-    return cards.map((card, idx) => {
-      let total = 0, reviewed = 0;
-      (card.sections || []).forEach(sec => {
-        (sec.questions || []).forEach(q => {
-          total++;
-          const p = progress[q.id];
-          if (p && p.status !== 'not_started') reviewed++;
-        });
-      });
-      return {
-        title: card.title || `Thẻ ${idx + 1}`,
-        total,
-        reviewed,
-        pct: total > 0 ? Math.round((reviewed / total) * 100) : 0,
-      };
-    });
-  }
-
-  // ── Render ─────────────────────────────────────────────────────
-
-  function render() {
-    container.innerHTML = '';
-    const stats = _computeStats();
-    const cardStats = _computeCardStats();
-    const appStats = getStats();
-
-    // ── Title ──────────────────────────────────────────────────
-    const heading = document.createElement('h2');
-    heading.style.cssText = 'font-size:var(--text-xl);font-weight:var(--font-bold);margin-bottom:var(--space-6);';
-    heading.textContent = '📊 Progress Dashboard';
-    container.appendChild(heading);
-
-    // ── Stats cards grid ───────────────────────────────────────
-    const grid = document.createElement('div');
-    grid.classList.add('stats-grid');
-
-    const cards = [
-      { value: stats.total,      label: 'Total Questions', cls: 'total' },
-      { value: stats.mastered,   label: 'Mastered',        cls: 'mastered' },
-      { value: stats.review,     label: 'Needs Review',    cls: 'review' },
-      { value: stats.learning,   label: 'Learning',        cls: 'learning' },
-    ];
-
-    cards.forEach(({ value, label, cls }) => {
-      const card = document.createElement('div');
-      card.classList.add('stats-card', cls);
-
-      const valEl = document.createElement('div');
-      valEl.classList.add('stats-card-value');
-      valEl.textContent = value;
-
-      const labEl = document.createElement('div');
-      labEl.classList.add('stats-card-label');
-      labEl.textContent = label;
-
-      card.appendChild(valEl);
-      card.appendChild(labEl);
-      grid.appendChild(card);
-    });
-
-    container.appendChild(grid);
-
-    // ── Overall progress bar ───────────────────────────────────
-    const overallWrap = document.createElement('div');
-    overallWrap.style.cssText = 'margin-bottom:var(--space-6);';
-
-    const overallLabel = document.createElement('div');
-    overallLabel.style.cssText = 'display:flex;justify-content:space-between;font-size:var(--text-sm);color:var(--text-secondary);margin-bottom:var(--space-2);';
-    overallLabel.innerHTML = `<span>Overall Progress</span><span>${stats.reviewed}/${stats.total} (${stats.pct}%)</span>`;
-
-    const overallBar = document.createElement('div');
-    overallBar.classList.add('progress-bar');
-    overallBar.style.height = '8px';
-
-    const overallFill = document.createElement('div');
-    overallFill.classList.add('progress-bar-fill');
-    overallFill.style.width = `${stats.pct}%`;
-
-    overallBar.appendChild(overallFill);
-    overallWrap.appendChild(overallLabel);
-    overallWrap.appendChild(overallBar);
-    container.appendChild(overallWrap);
-
-    // ── Per-card progress bars ─────────────────────────────────
-    cardStats.forEach(cs => {
-      const wrap = document.createElement('div');
-      wrap.style.cssText = 'margin-bottom:var(--space-4);';
-
-      const label = document.createElement('div');
-      label.style.cssText = 'display:flex;justify-content:space-between;font-size:var(--text-sm);color:var(--text-secondary);margin-bottom:var(--space-1);';
-      label.innerHTML = `<span>${cs.title}</span><span>${cs.reviewed}/${cs.total}</span>`;
-
-      const bar = document.createElement('div');
-      bar.classList.add('progress-bar');
-
-      const fill = document.createElement('div');
-      fill.classList.add('progress-bar-fill');
-      fill.style.width = `${cs.pct}%`;
-
-      bar.appendChild(fill);
-      wrap.appendChild(label);
-      wrap.appendChild(bar);
-      container.appendChild(wrap);
-    });
-
-    // ── Daily review chart (last 7 days) ───────────────────────
-    const chartTitle = document.createElement('div');
-    chartTitle.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-top:var(--space-6);margin-bottom:var(--space-2);';
-    chartTitle.innerHTML = `
-      <span style="font-size:var(--text-sm);font-weight:var(--font-semibold);">Daily Reviews (Last 7 days)</span>
-      <span style="font-size:var(--text-xs);color:var(--text-muted);">🔥 Streak: ${appStats.streak} day${appStats.streak !== 1 ? 's' : ''}</span>
-    `;
-    container.appendChild(chartTitle);
-
-    const chart = document.createElement('div');
-    chart.classList.add('stats-chart');
-
-    const dailyCounts = appStats.dailyCounts || {};
-    const days = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      days.push(d.toISOString().slice(0, 10));
-    }
-
-    const maxCount = Math.max(1, ...days.map(d => dailyCounts[d] || 0));
-
-    days.forEach(dayKey => {
-      const count = dailyCounts[dayKey] || 0;
-      const heightPct = Math.max(4, (count / maxCount) * 100); // min 4% so bars are always visible
-
-      const barWrap = document.createElement('div');
-      barWrap.style.cssText = 'flex:1;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);';
-
-      const bar = document.createElement('div');
-      bar.classList.add('stats-chart-bar');
-      bar.style.height = `${heightPct}%`;
-      bar.title = `${dayKey}: ${count} reviews`;
-
-      const label = document.createElement('span');
-      label.style.cssText = 'font-size:0.65rem;color:var(--text-muted);';
-      label.textContent = dayKey.slice(5); // 'MM-DD'
-
-      barWrap.appendChild(bar);
-      barWrap.appendChild(label);
-      chart.appendChild(barWrap);
-    });
-
-    container.appendChild(chart);
-  }
-
-  // ── Initial render ─────────────────────────────────────────────
-  render();
-
-  // ── Public API ─────────────────────────────────────────────────
-  return {
-    /**
-     * Re-render dashboard with fresh data.
-     */
-    update() {
-      render();
-    },
-
-    /**
-     * Remove the dashboard from the DOM.
-     */
-    destroy() {
-      container.innerHTML = '';
-    },
+export function openProgress({data,onReview,trigger}) {
+  const dialog=openDialog({title:'Tiến độ học tập',className:'progress-dialog',trigger});
+  const stat=(label,value)=>{
+    const n=el('div','tool-stat');n.append(el('strong','',value),el('span','',label));return n;
   };
+  function render(snapshot) {
+    const summary=summarizeProgress(data,snapshot),{practice,guides}=summary;
+    const stats=storage.getStats();
+    const intro=el('p','tool-lead','Số câu đã ôn là số câu riêng biệt đã được tự đánh giá, không phải tổng số lượt chấm.');
+    const grid=el('div','tool-stat-grid');grid.append(stat('Đã ôn',practice.reviewed+' / '+practice.total),stat('Đã vững',practice.mastered+' / '+practice.total),stat('Đang học',practice.learning),stat('Cần ôn',practice.review));
+    const toReview=button('Xem câu cần ôn ('+practice.review+')',()=>{dialog.close();onReview?.();});toReview.disabled=!practice.review;
+    const rows=el('ul','tool-groups');
+    const heading=el('h3','tool-section-title','Theo nhóm học');
+    for(const card of data.cards){
+      const count=summary.cards[card.id];const item=el('li');
+      const label=el('span','',card.title.replace(/^Thẻ\s+\d+\s*[—–-]\s*/u,''));
+      const value=el('span','tool-muted',count.reviewed+' / '+count.total+' đã ôn · '+count.mastered+' đã vững');
+      const p=el('progress','tool-meter');p.max=count.total||1;p.value=count.reviewed;p.setAttribute('aria-label',label.textContent+' đã ôn');
+      item.append(label,value,p);rows.append(item);
+    }
+    const days=[];
+    for(let offset=6;offset>=0;offset--){
+      const d=new Date();d.setDate(d.getDate()-offset);
+      const key=d.toISOString().slice(0,10);
+      days.push({key,count:stats.dailyCounts?.[key]||0});
+    }
+    const max=Math.max(1,...days.map(d=>d.count));
+    const activity=el('div','tool-activity');
+    for(const {key,count} of days){
+      const entry=el('div','tool-day');
+      const graph=el('div','tool-day-track'),bar=el('span');
+      bar.style.setProperty('--bar-size',(count/max)*100+'%');graph.append(bar);graph.setAttribute('aria-hidden','true');
+      entry.append(el('strong','',count),graph,el('span','',key.slice(5).split('-').reverse().join('/')));
+      entry.setAttribute('aria-label',key+': '+count+' lượt chấm');activity.append(entry);
+    }
+    dialog.body.replaceChildren(intro,grid,toReview,heading,rows,el('p','tool-muted','Bài hướng dẫn được tính riêng: '+guides.reviewed+' / '+guides.total+' đã ôn · '+guides.mastered+' đã vững.'),el('h3','tool-section-title','Lượt đánh giá trong 7 ngày'),el('p','tool-muted','Chuỗi ôn tập: '+stats.streak+' ngày. Chấm cùng một câu nhiều lần sẽ tăng số lượt, không tăng số câu riêng biệt.'),activity);
+  }
+  render(storage.getAllProgress());
+  window.addEventListener('study:progress',e=>render(e.detail.allProgress),{signal:dialog.signal});
+  return dialog;
 }
