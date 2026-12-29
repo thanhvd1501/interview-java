@@ -46,14 +46,14 @@ export function renderOverview(container, {data, totals, last, onStart, onBrowse
     return existing.page;
   }
   const page=document.createElement('div'); page.className='overview study-page';
-  page.innerHTML=`<header class="overview-heading"><div class="eyebrow"><span class="eyebrow-line"></span>Sổ tay phỏng vấn</div>
+  page.innerHTML=`<header class="overview-heading"><div class="eyebrow"><span class="eyebrow-line"></span>Sổ tay ôn tập</div>
     <h1 tabindex="-1">Tổng quan</h1><p>Không gian ôn luyện dành cho kỹ sư Java backend.</p></header>
     <section class="next-chapter" aria-labelledby="next-chapter-title">
       <div class="chapter-content"><div class="chapter-label"><span></span></div>
         <h2 id="next-chapter-title"></h2><p></p><div class="chapter-actions"></div></div>
       <div class="chapter-art">${shelfPlate}</div>
     </section>
-    <section class="overview-progress" aria-label="Tiến độ luyện phỏng vấn"></section>
+    <section class="overview-progress" aria-label="Tiến độ luyện tập"></section>
     <section class="library-section" aria-labelledby="overview-library-title">
       <header class="library-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>Mục lục</div><h2 id="overview-library-title" tabindex="-1">Thư viện chủ đề</h2></div>
       <div class="library-count"></div></header>

@@ -8,194 +8,194 @@
 
 | ID | Question | Expected answer file |
 |---|---|---|
-| `c2_s12_q10` | CORS config sai gây lỗi frontend. Bạn debug ra sao? | `src/data/answers/c2_s12_q10.md` |
-| `c2_s12_q11` | CSRF/XSS/SQL injection phát hiện ở production. Bạn xử lý gì trước? | `src/data/answers/c2_s12_q11.md` |
-| `c2_s12_q12` | Password hashing config yếu, bạn migrate thế nào? | `src/data/answers/c2_s12_q12.md` |
-| `c2_s12_q13` | Rate limit bị bypass. Nguyên nhân có thể là gì? | `src/data/answers/c2_s12_q13.md` |
-| `c2_s12_q14` | Permission cache stale làm user vẫn có quyền sau khi bị revoke. Xử lý thế nào? | `src/data/answers/c2_s12_q14.md` |
-| `c2_s12_q15` | Làm sao audit access tới dữ liệu nhạy cảm? | `src/data/answers/c2_s12_q15.md` |
-| `c2_s12_q6` | Một endpoint thiếu authorization check. Bạn xử lý incident thế nào? | `src/data/answers/c2_s12_q6.md` |
-| `c2_s12_q7` | User A thấy dữ liệu của User B. Bạn điều tra và khắc phục ra sao? | `src/data/answers/c2_s12_q7.md` |
-| `c2_s12_q8` | Sensitive data bị log ra production. Bạn làm gì? | `src/data/answers/c2_s12_q8.md` |
-| `c2_s12_q9` | API key bị leak. Quy trình rotate như thế nào? | `src/data/answers/c2_s12_q9.md` |
+| `c2_s12_q10` | Trình duyệt báo lỗi CORS khi gọi API. Bạn kiểm tra thế nào? | `src/data/answers/c2_s12_q10.md` |
+| `c2_s12_q11` | Phát hiện CSRF, XSS hoặc SQL injection trên production. Bạn ưu tiên việc gì? | `src/data/answers/c2_s12_q11.md` |
+| `c2_s12_q12` | Cấu hình băm mật khẩu yếu. Bạn nâng cấp mà vẫn hỗ trợ tài khoản cũ thế nào? | `src/data/answers/c2_s12_q12.md` |
+| `c2_s12_q13` | Giới hạn tốc độ không có hiệu lực như mong đợi. Bạn kiểm tra gì? | `src/data/answers/c2_s12_q13.md` |
+| `c2_s12_q14` | Quyền đã bị thu hồi nhưng cache vẫn cho phép truy cập. Bạn khắc phục thế nào? | `src/data/answers/c2_s12_q14.md` |
+| `c2_s12_q15` | Bạn kiểm toán việc truy cập dữ liệu nhạy cảm thế nào? | `src/data/answers/c2_s12_q15.md` |
+| `c2_s12_q6` | Phát hiện một endpoint thiếu kiểm tra quyền. Bạn xử lý sự cố thế nào? | `src/data/answers/c2_s12_q6.md` |
+| `c2_s12_q7` | Người dùng A thấy dữ liệu của B. Bạn điều tra và khắc phục thế nào? | `src/data/answers/c2_s12_q7.md` |
+| `c2_s12_q8` | Phát hiện dữ liệu nhạy cảm trong log production. Bạn xử lý thế nào? | `src/data/answers/c2_s12_q8.md` |
+| `c2_s12_q9` | API key bị lộ. Bạn thay khóa và kiểm soát thiệt hại thế nào? | `src/data/answers/c2_s12_q9.md` |
 
 ## 13. Observability / alerting issue
 
 | ID | Question | Expected answer file |
 |---|---|---|
-| `c2_s13_q1` | Service lỗi nhưng không có alert. Bạn cải thiện thế nào? | `src/data/answers/c2_s13_q1.md` |
-| `c2_s13_q10` | Làm sao phát hiện lỗi âm thầm trong async processing? | `src/data/answers/c2_s13_q10.md` |
-| `c2_s13_q11` | Một job fail nhưng không ai biết. Bạn thêm monitoring gì? | `src/data/answers/c2_s13_q11.md` |
-| `c2_s13_q12` | Log bị thiếu field quan trọng để debug. Bạn chuẩn hóa ra sao? | `src/data/answers/c2_s13_q12.md` |
-| `c2_s13_q13` | Distributed tracing sampling quá thấp nên không thấy lỗi. Bạn xử lý thế nào? | `src/data/answers/c2_s13_q13.md` |
-| `c2_s13_q14` | Làm sao monitor dependency như DB, Redis, Kafka, external API? | `src/data/answers/c2_s13_q14.md` |
-| `c2_s13_q15` | Postmortem tốt cần trả lời những câu hỏi nào? | `src/data/answers/c2_s13_q15.md` |
-| `c2_s13_q2` | Alert quá nhiều gây alert fatigue. Bạn xử lý ra sao? | `src/data/answers/c2_s13_q2.md` |
-| `c2_s13_q3` | Dashboard xanh nhưng user vẫn báo lỗi. Vì sao? | `src/data/answers/c2_s13_q3.md` |
-| `c2_s13_q4` | Log quá nhiều làm tăng cost và khó debug. Bạn làm gì? | `src/data/answers/c2_s13_q4.md` |
-| `c2_s13_q5` | Không có correlation ID nên không trace được request. Bạn cải thiện thế nào? | `src/data/answers/c2_s13_q5.md` |
-| `c2_s13_q6` | Metric p95 tốt nhưng p99 rất xấu. Có đáng lo không? | `src/data/answers/c2_s13_q6.md` |
-| `c2_s13_q7` | Health check OK nhưng business flow fail. Vì sao? | `src/data/answers/c2_s13_q7.md` |
-| `c2_s13_q8` | Bạn chọn SLI/SLO cho backend service như thế nào? | `src/data/answers/c2_s13_q8.md` |
-| `c2_s13_q9` | Alert nên dựa trên technical metrics hay business metrics? | `src/data/answers/c2_s13_q9.md` |
+| `c2_s13_q1` | Dịch vụ gặp sự cố nhưng không có cảnh báo. Bạn khắc phục thế nào? | `src/data/answers/c2_s13_q1.md` |
+| `c2_s13_q10` | Làm sao phát hiện lỗi âm thầm trong xử lý bất đồng bộ? | `src/data/answers/c2_s13_q10.md` |
+| `c2_s13_q11` | Một tác vụ theo lịch thất bại mà không ai biết. Bạn bổ sung giám sát gì? | `src/data/answers/c2_s13_q11.md` |
+| `c2_s13_q12` | Log thiếu trường để điều tra. Bạn chuẩn hóa từ đâu? | `src/data/answers/c2_s13_q12.md` |
+| `c2_s13_q13` | Tỷ lệ lấy mẫu trace quá thấp khiến khó tìm lỗi. Bạn cải thiện thế nào? | `src/data/answers/c2_s13_q13.md` |
+| `c2_s13_q14` | Bạn giám sát DB, Redis, Kafka và API bên ngoài như thế nào? | `src/data/answers/c2_s13_q14.md` |
+| `c2_s13_q15` | Một bản tổng kết sự cố tốt cần trả lời những câu hỏi nào? | `src/data/answers/c2_s13_q15.md` |
+| `c2_s13_q2` | Quá nhiều cảnh báo khiến người trực bỏ sót sự cố. Bạn giảm nhiễu thế nào? | `src/data/answers/c2_s13_q2.md` |
+| `c2_s13_q3` | Dashboard bình thường nhưng người dùng vẫn báo lỗi. Vì sao? | `src/data/answers/c2_s13_q3.md` |
+| `c2_s13_q4` | Log quá nhiều làm tăng chi phí và khó điều tra. Bạn tối ưu thế nào? | `src/data/answers/c2_s13_q4.md` |
+| `c2_s13_q5` | Hệ thống chưa có correlation ID. Bạn bổ sung khả năng truy vết thế nào? | `src/data/answers/c2_s13_q5.md` |
+| `c2_s13_q6` | p95 tốt nhưng p99 rất cao. Khi nào cần xử lý? | `src/data/answers/c2_s13_q6.md` |
+| `c2_s13_q7` | Health check thành công nhưng luồng nghiệp vụ thất bại. Vì sao? | `src/data/answers/c2_s13_q7.md` |
+| `c2_s13_q8` | Bạn chọn SLI và SLO cho dịch vụ backend thế nào? | `src/data/answers/c2_s13_q8.md` |
+| `c2_s13_q9` | Nên cảnh báo theo chỉ số kỹ thuật hay chỉ số nghiệp vụ? | `src/data/answers/c2_s13_q9.md` |
 
 ## 14. External API / third-party
 
 | ID | Question | Expected answer file |
 |---|---|---|
-| `c2_s14_q1` | Payment gateway timeout nhưng sau đó vẫn charge tiền. Bạn xử lý thế nào? | `src/data/answers/c2_s14_q1.md` |
-| `c2_s14_q10` | Idempotency key trong payment dùng để làm gì? | `src/data/answers/c2_s14_q10.md` |
-| `c2_s14_q11` | Timeout xảy ra sau khi gửi request tạo giao dịch. Làm sao biết giao dịch thành công hay thất bại? | `src/data/answers/c2_s14_q11.md` |
-| `c2_s14_q12` | Circuit breaker với external API nên cấu hình thế nào? | `src/data/answers/c2_s14_q12.md` |
-| `c2_s14_q13` | Làm sao giới hạn blast radius khi third-party lỗi? | `src/data/answers/c2_s14_q13.md` |
-| `c2_s14_q14` | Có nên cache response từ external API không? | `src/data/answers/c2_s14_q14.md` |
-| `c2_s14_q15` | Làm sao reconcile dữ liệu với external provider? | `src/data/answers/c2_s14_q15.md` |
-| `c2_s14_q2` | External API trả response chậm bất thường. Service của bạn nên làm gì? | `src/data/answers/c2_s14_q2.md` |
-| `c2_s14_q3` | External API trả lỗi 429 rate limit. Bạn xử lý ra sao? | `src/data/answers/c2_s14_q3.md` |
-| `c2_s14_q4` | API provider thay đổi contract không báo trước. Bạn phòng tránh thế nào? | `src/data/answers/c2_s14_q4.md` |
-| `c2_s14_q5` | Webhook từ third-party gửi duplicate event. Bạn xử lý thế nào? | `src/data/answers/c2_s14_q5.md` |
-| `c2_s14_q6` | Webhook đến trễ hoặc out-of-order. Bạn thiết kế ra sao? | `src/data/answers/c2_s14_q6.md` |
-| `c2_s14_q7` | Chữ ký webhook verify fail hàng loạt. Bạn debug thế nào? | `src/data/answers/c2_s14_q7.md` |
-| `c2_s14_q8` | External API downtime, có nên fallback không? | `src/data/answers/c2_s14_q8.md` |
-| `c2_s14_q9` | Làm sao thiết kế retry cho API thanh toán? | `src/data/answers/c2_s14_q9.md` |
+| `c2_s14_q1` | Cổng thanh toán timeout nhưng sau đó vẫn thu tiền. Bạn xử lý thế nào? | `src/data/answers/c2_s14_q1.md` |
+| `c2_s14_q10` | Idempotency key có vai trò gì trong thanh toán? | `src/data/answers/c2_s14_q10.md` |
+| `c2_s14_q11` | Đã gửi yêu cầu tạo giao dịch nhưng bị timeout. Làm sao xác định kết quả? | `src/data/answers/c2_s14_q11.md` |
+| `c2_s14_q12` | Bạn cấu hình circuit breaker cho API bên ngoài dựa trên tiêu chí nào? | `src/data/answers/c2_s14_q12.md` |
+| `c2_s14_q13` | Làm sao hạn chế phạm vi ảnh hưởng khi một nhà cung cấp gặp sự cố? | `src/data/answers/c2_s14_q13.md` |
+| `c2_s14_q14` | Khi nào nên cache phản hồi từ API bên ngoài? | `src/data/answers/c2_s14_q14.md` |
+| `c2_s14_q15` | Bạn đối soát dữ liệu với nhà cung cấp bên ngoài thế nào? | `src/data/answers/c2_s14_q15.md` |
+| `c2_s14_q2` | API bên ngoài phản hồi chậm bất thường. Dịch vụ của bạn nên làm gì? | `src/data/answers/c2_s14_q2.md` |
+| `c2_s14_q3` | API đối tác trả HTTP 429. Bạn điều chỉnh tốc độ gọi thế nào? | `src/data/answers/c2_s14_q3.md` |
+| `c2_s14_q4` | Đối tác thay đổi hợp đồng API mà không báo trước. Bạn hạn chế tác động thế nào? | `src/data/answers/c2_s14_q4.md` |
+| `c2_s14_q5` | Đối tác gửi trùng webhook. Bạn làm sao để nghiệp vụ chỉ được thực hiện một lần? | `src/data/answers/c2_s14_q5.md` |
+| `c2_s14_q6` | Webhook đến trễ hoặc sai thứ tự. Bạn cập nhật trạng thái thế nào? | `src/data/answers/c2_s14_q6.md` |
+| `c2_s14_q7` | Xác minh chữ ký webhook thất bại hàng loạt. Bạn điều tra thế nào? | `src/data/answers/c2_s14_q7.md` |
+| `c2_s14_q8` | API đối tác ngừng hoạt động. Khi nào nên dùng phương án dự phòng? | `src/data/answers/c2_s14_q8.md` |
+| `c2_s14_q9` | Bạn thiết kế cơ chế thử lại API thanh toán thế nào? | `src/data/answers/c2_s14_q9.md` |
 
 ## 15. File upload / storage
 
 | ID | Question | Expected answer file |
 |---|---|---|
-| `c2_s15_q1` | User upload file lớn làm service timeout. Bạn xử lý thế nào? | `src/data/answers/c2_s15_q1.md` |
-| `c2_s15_q10` | Làm sao thiết kế upload không đi qua backend app quá nhiều? | `src/data/answers/c2_s15_q10.md` |
-| `c2_s15_q2` | Upload thành công nhưng file không đọc được. Nguyên nhân có thể là gì? | `src/data/answers/c2_s15_q2.md` |
-| `c2_s15_q3` | Object storage chậm hoặc lỗi. Service nên fallback thế nào? | `src/data/answers/c2_s15_q3.md` |
-| `c2_s15_q4` | Virus scan file upload nên đặt ở đâu trong flow? | `src/data/answers/c2_s15_q4.md` |
-| `c2_s15_q5` | Upload nhiều file cùng lúc làm đầy disk tạm. Bạn xử lý ra sao? | `src/data/answers/c2_s15_q5.md` |
-| `c2_s15_q6` | File metadata ghi DB thành công nhưng upload file thất bại. Làm sao đảm bảo consistency? | `src/data/answers/c2_s15_q6.md` |
-| `c2_s15_q7` | Signed URL hết hạn quá sớm/quá muộn gây vấn đề gì? | `src/data/answers/c2_s15_q7.md` |
-| `c2_s15_q8` | File private bị public access. Bạn xử lý incident thế nào? | `src/data/answers/c2_s15_q8.md` |
-| `c2_s15_q9` | Cleanup file orphan như thế nào? | `src/data/answers/c2_s15_q9.md` |
+| `c2_s15_q1` | Tải tệp lớn lên làm API timeout. Bạn thiết kế lại thế nào? | `src/data/answers/c2_s15_q1.md` |
+| `c2_s15_q10` | Làm sao cho client tải tệp trực tiếp lên kho mà backend vẫn kiểm soát được quyền? | `src/data/answers/c2_s15_q10.md` |
+| `c2_s15_q2` | Tải lên báo thành công nhưng không đọc được tệp. Bạn kiểm tra gì? | `src/data/answers/c2_s15_q2.md` |
+| `c2_s15_q3` | Kho lưu trữ đối tượng chậm hoặc lỗi. Bạn chọn phương án dự phòng nào? | `src/data/answers/c2_s15_q3.md` |
+| `c2_s15_q4` | Nên quét mã độc ở bước nào của quy trình tải tệp? | `src/data/answers/c2_s15_q4.md` |
+| `c2_s15_q5` | Nhiều lượt tải tệp đồng thời làm đầy ổ đĩa tạm. Bạn xử lý thế nào? | `src/data/answers/c2_s15_q5.md` |
+| `c2_s15_q6` | DB đã lưu metadata nhưng tải tệp thất bại. Bạn bảo đảm nhất quán thế nào? | `src/data/answers/c2_s15_q6.md` |
+| `c2_s15_q7` | URL ký sẵn hết hạn quá sớm hoặc quá muộn gây rủi ro gì? | `src/data/answers/c2_s15_q7.md` |
+| `c2_s15_q8` | Tệp riêng tư bị truy cập công khai. Bạn xử lý sự cố thế nào? | `src/data/answers/c2_s15_q8.md` |
+| `c2_s15_q9` | Bạn phát hiện và dọn tệp mồ côi thế nào để tránh xóa nhầm? | `src/data/answers/c2_s15_q9.md` |
 
 ## 16. Batch job / scheduler
 
 | ID | Question | Expected answer file |
 |---|---|---|
-| `c2_s16_q1` | Cron job chạy trùng trên nhiều instance. Bạn xử lý thế nào? | `src/data/answers/c2_s16_q1.md` |
-| `c2_s16_q10` | Khi nào nên dùng distributed scheduler? | `src/data/answers/c2_s16_q10.md` |
-| `c2_s16_q11` | Lock cho scheduled job nên thiết kế thế nào? | `src/data/answers/c2_s16_q11.md` |
-| `c2_s16_q12` | Job cần chạy đúng một lần có thực tế không? | `src/data/answers/c2_s16_q12.md` |
-| `c2_s16_q13` | Làm sao monitor progress của batch job? | `src/data/answers/c2_s16_q13.md` |
-| `c2_s16_q14` | Làm sao pause/resume một job đang chạy? | `src/data/answers/c2_s16_q14.md` |
-| `c2_s16_q15` | Làm sao rollback kết quả của batch job sai? | `src/data/answers/c2_s16_q15.md` |
-| `c2_s16_q2` | Batch job chạy quá lâu ảnh hưởng database production. Bạn làm gì? | `src/data/answers/c2_s16_q2.md` |
-| `c2_s16_q3` | Job fail giữa chừng, chạy lại có an toàn không? | `src/data/answers/c2_s16_q3.md` |
-| `c2_s16_q4` | Làm sao thiết kế batch job idempotent? | `src/data/answers/c2_s16_q4.md` |
-| `c2_s16_q5` | Một job bị miss schedule. Bạn phát hiện và xử lý ra sao? | `src/data/answers/c2_s16_q5.md` |
-| `c2_s16_q6` | Job retry liên tục gây quá tải hệ thống. Bạn xử lý thế nào? | `src/data/answers/c2_s16_q6.md` |
-| `c2_s16_q7` | Job xử lý dữ liệu theo ngày nhưng timezone sai. Hậu quả là gì? | `src/data/answers/c2_s16_q7.md` |
-| `c2_s16_q8` | Backfill hàng triệu records cần lưu ý gì? | `src/data/answers/c2_s16_q8.md` |
-| `c2_s16_q9` | Làm sao chia batch size phù hợp? | `src/data/answers/c2_s16_q9.md` |
+| `c2_s16_q1` | Cron job chạy trùng trên nhiều instance. Bạn ngăn tác dụng lặp thế nào? | `src/data/answers/c2_s16_q1.md` |
+| `c2_s16_q10` | Khi nào nên dùng bộ lập lịch phân tán? | `src/data/answers/c2_s16_q10.md` |
+| `c2_s16_q11` | Bạn thiết kế khóa cho tác vụ theo lịch thế nào? | `src/data/answers/c2_s16_q11.md` |
+| `c2_s16_q12` | Có thể bảo đảm job chạy đúng một lần không? | `src/data/answers/c2_s16_q12.md` |
+| `c2_s16_q13` | Làm sao giám sát tiến độ thực của một batch job? | `src/data/answers/c2_s16_q13.md` |
+| `c2_s16_q14` | Bạn tạm dừng và tiếp tục một job đang chạy như thế nào? | `src/data/answers/c2_s16_q14.md` |
+| `c2_s16_q15` | Bạn hoàn tác kết quả của batch job chạy sai thế nào? | `src/data/answers/c2_s16_q15.md` |
+| `c2_s16_q2` | Batch job chạy lâu làm chậm DB production. Bạn giảm tác động thế nào? | `src/data/answers/c2_s16_q2.md` |
+| `c2_s16_q3` | Job thất bại giữa chừng. Khi nào có thể chạy lại an toàn? | `src/data/answers/c2_s16_q3.md` |
+| `c2_s16_q4` | Bạn thiết kế batch job có tính idempotent thế nào? | `src/data/answers/c2_s16_q4.md` |
+| `c2_s16_q5` | Làm sao phát hiện và xử lý một kỳ chạy bị bỏ lỡ? | `src/data/answers/c2_s16_q5.md` |
+| `c2_s16_q6` | Job thử lại liên tục gây quá tải. Bạn chặn vòng lặp thế nào? | `src/data/answers/c2_s16_q6.md` |
+| `c2_s16_q7` | Job xử lý dữ liệu theo ngày nhưng dùng sai múi giờ. Hậu quả và cách sửa là gì? | `src/data/answers/c2_s16_q7.md` |
+| `c2_s16_q8` | Bạn tổ chức backfill hàng triệu bản ghi thế nào? | `src/data/answers/c2_s16_q8.md` |
+| `c2_s16_q9` | Bạn chọn kích thước lô xử lý dựa trên tiêu chí nào? | `src/data/answers/c2_s16_q9.md` |
 
 ## 17. Timezone / date-time
 
 | ID | Question | Expected answer file |
 |---|---|---|
-| `c2_s17_q1` | User ở nhiều timezone thấy ngày giờ sai. Bạn debug thế nào? | `src/data/answers/c2_s17_q1.md` |
-| `c2_s17_q10` | Làm sao test logic liên quan thời gian? | `src/data/answers/c2_s17_q10.md` |
-| `c2_s17_q2` | Server dùng UTC nhưng business dùng local timezone. Thiết kế thế nào? | `src/data/answers/c2_s17_q2.md` |
-| `c2_s17_q3` | Daylight Saving Time có thể gây bug gì? | `src/data/answers/c2_s17_q3.md` |
-| `c2_s17_q4` | Cron chạy sai giờ sau khi đổi timezone. Vì sao? | `src/data/answers/c2_s17_q4.md` |
-| `c2_s17_q5` | Token expiration sai do clock lệch. Bạn xử lý ra sao? | `src/data/answers/c2_s17_q5.md` |
-| `c2_s17_q6` | Event xảy ra lúc cuối ngày bị tính sang ngày khác. Nguyên nhân? | `src/data/answers/c2_s17_q6.md` |
-| `c2_s17_q7` | Report theo ngày bị lệch dữ liệu. Bạn kiểm tra gì? | `src/data/answers/c2_s17_q7.md` |
-| `c2_s17_q8` | Nên lưu LocalDateTime, OffsetDateTime, Instant thế nào? | `src/data/answers/c2_s17_q8.md` |
-| `c2_s17_q9` | Database timezone khác application timezone gây lỗi gì? | `src/data/answers/c2_s17_q9.md` |
+| `c2_s17_q1` | Người dùng ở các múi giờ khác nhau thấy ngày giờ sai. Bạn điều tra thế nào? | `src/data/answers/c2_s17_q1.md` |
+| `c2_s17_q10` | Bạn kiểm thử logic thời gian trong Java thế nào để kết quả ổn định? | `src/data/answers/c2_s17_q10.md` |
+| `c2_s17_q2` | Máy chủ dùng UTC nhưng nghiệp vụ theo giờ địa phương. Bạn thiết kế thế nào? | `src/data/answers/c2_s17_q2.md` |
+| `c2_s17_q3` | Giờ mùa hè (DST) có thể gây những lỗi nào? | `src/data/answers/c2_s17_q3.md` |
+| `c2_s17_q4` | Vì sao cron chạy sai giờ sau khi đổi múi giờ? | `src/data/answers/c2_s17_q4.md` |
+| `c2_s17_q5` | Token hết hạn sai thời điểm do đồng hồ lệch. Bạn xác minh và xử lý thế nào? | `src/data/answers/c2_s17_q5.md` |
+| `c2_s17_q6` | Vì sao sự kiện cuối ngày bị tính sang ngày khác? | `src/data/answers/c2_s17_q6.md` |
+| `c2_s17_q7` | Báo cáo theo ngày lệch số liệu. Bạn kiểm tra từ đâu? | `src/data/answers/c2_s17_q7.md` |
+| `c2_s17_q8` | Khi nào dùng Instant, OffsetDateTime và LocalDateTime trong Java? | `src/data/answers/c2_s17_q8.md` |
+| `c2_s17_q9` | Múi giờ phiên DB khác JVM có thể gây lỗi gì? | `src/data/answers/c2_s17_q9.md` |
 
 ## 18. Logging issue
 
 | ID | Question | Expected answer file |
 |---|---|---|
-| `c2_s18_q1` | Log chứa PII hoặc secret. Bạn xử lý thế nào? | `src/data/answers/c2_s18_q1.md` |
-| `c2_s18_q10` | Structured logging nên gồm những field nào? | `src/data/answers/c2_s18_q10.md` |
-| `c2_s18_q2` | Log volume tăng đột biến sau deploy. Hậu quả là gì? | `src/data/answers/c2_s18_q2.md` |
-| `c2_s18_q3` | Log thiếu request ID nên khó trace. Bạn cải thiện ra sao? | `src/data/answers/c2_s18_q3.md` |
-| `c2_s18_q4` | Stack trace bị swallow, không thấy root cause. Bạn xử lý thế nào? | `src/data/answers/c2_s18_q4.md` |
-| `c2_s18_q5` | Log async bị mất khi service shutdown. Vì sao? | `src/data/answers/c2_s18_q5.md` |
-| `c2_s18_q6` | Log ở level ERROR quá nhiều nhưng không actionable. Bạn làm gì? | `src/data/answers/c2_s18_q6.md` |
-| `c2_s18_q7` | Một exception được log nhiều lần ở nhiều layer. Có vấn đề gì? | `src/data/answers/c2_s18_q7.md` |
-| `c2_s18_q8` | Logging request/response body có rủi ro gì? | `src/data/answers/c2_s18_q8.md` |
-| `c2_s18_q9` | Làm sao mask sensitive fields trong log? | `src/data/answers/c2_s18_q9.md` |
+| `c2_s18_q1` | Log chứa dữ liệu cá nhân hoặc bí mật. Bạn xử lý và ngăn tái diễn thế nào? | `src/data/answers/c2_s18_q1.md` |
+| `c2_s18_q10` | Một bản ghi log có cấu trúc nên chứa những trường nào? | `src/data/answers/c2_s18_q10.md` |
+| `c2_s18_q2` | Dung lượng log tăng vọt sau khi triển khai. Hậu quả và cách xử lý là gì? | `src/data/answers/c2_s18_q2.md` |
+| `c2_s18_q3` | Log thiếu request ID. Bạn liên kết các dòng log của cùng một yêu cầu thế nào? | `src/data/answers/c2_s18_q3.md` |
+| `c2_s18_q4` | Ngoại lệ bị nuốt hoặc mất stack trace. Bạn giữ nguyên nhân gốc thế nào? | `src/data/answers/c2_s18_q4.md` |
+| `c2_s18_q5` | Vì sao log bất đồng bộ bị mất khi dịch vụ dừng? | `src/data/answers/c2_s18_q5.md` |
+| `c2_s18_q6` | Quá nhiều log ERROR nhưng ít dòng cần hành động. Bạn phân loại lại thế nào? | `src/data/answers/c2_s18_q6.md` |
+| `c2_s18_q7` | Một ngoại lệ được ghi ở nhiều tầng có vấn đề gì? | `src/data/answers/c2_s18_q7.md` |
+| `c2_s18_q8` | Ghi toàn bộ nội dung yêu cầu và phản hồi có rủi ro gì? | `src/data/answers/c2_s18_q8.md` |
+| `c2_s18_q9` | Bạn che dữ liệu nhạy cảm trong log thế nào? | `src/data/answers/c2_s18_q9.md` |
 
 ## 19. Performance degradation
 
 | ID | Question | Expected answer file |
 |---|---|---|
-| `c2_s19_q1` | Service chạy vài ngày thì chậm dần. Bạn nghi ngờ gì? | `src/data/answers/c2_s19_q1.md` |
-| `c2_s19_q10` | Temporary file không cleanup gây disk full. Bạn xử lý ra sao? | `src/data/answers/c2_s19_q10.md` |
-| `c2_s19_q2` | Memory tăng dần nhưng chưa OOM. Bạn xử lý thế nào? | `src/data/answers/c2_s19_q2.md` |
-| `c2_s19_q3` | Thread count tăng dần theo thời gian. Nguyên nhân có thể là gì? | `src/data/answers/c2_s19_q3.md` |
-| `c2_s19_q4` | DB connection không được release gây hậu quả gì? | `src/data/answers/c2_s19_q4.md` |
-| `c2_s19_q5` | HTTP client connection leak là gì? | `src/data/answers/c2_s19_q5.md` |
-| `c2_s19_q6` | Cache ngày càng lớn do key không expire. Bạn phát hiện thế nào? | `src/data/answers/c2_s19_q6.md` |
-| `c2_s19_q7` | Scheduler tạo task mới nhưng không cleanup task cũ. Hậu quả? | `src/data/answers/c2_s19_q7.md` |
-| `c2_s19_q8` | Metrics cardinality quá cao làm monitoring chậm. Vì sao? | `src/data/answers/c2_s19_q8.md` |
-| `c2_s19_q9` | Log file/disk đầy làm service lỗi như thế nào? | `src/data/answers/c2_s19_q9.md` |
+| `c2_s19_q1` | Dịch vụ chạy vài ngày rồi chậm dần. Bạn điều tra thế nào? | `src/data/answers/c2_s19_q1.md` |
+| `c2_s19_q10` | Tệp tạm không được dọn làm đầy ổ đĩa. Bạn xử lý thế nào? | `src/data/answers/c2_s19_q10.md` |
+| `c2_s19_q2` | Bộ nhớ tăng dần nhưng chưa xảy ra OOM. Bạn nên làm gì? | `src/data/answers/c2_s19_q2.md` |
+| `c2_s19_q3` | Vì sao số luồng Java tăng liên tục theo thời gian? | `src/data/answers/c2_s19_q3.md` |
+| `c2_s19_q4` | Không trả kết nối DB về pool gây hậu quả gì và phát hiện thế nào? | `src/data/answers/c2_s19_q4.md` |
+| `c2_s19_q5` | Rò rỉ kết nối HTTP phía client là gì và bạn xử lý thế nào? | `src/data/answers/c2_s19_q5.md` |
+| `c2_s19_q6` | Cache tăng dần vì khóa không hết hạn. Bạn phát hiện và xử lý thế nào? | `src/data/answers/c2_s19_q6.md` |
+| `c2_s19_q7` | Bộ lập lịch tạo tác vụ mới nhưng không dọn tác vụ cũ. Hậu quả là gì? | `src/data/answers/c2_s19_q7.md` |
+| `c2_s19_q8` | Vì sao metric có quá nhiều giá trị nhãn làm chậm hệ thống giám sát? | `src/data/answers/c2_s19_q8.md` |
+| `c2_s19_q9` | Ổ đĩa đầy vì log ảnh hưởng đến dịch vụ thế nào? | `src/data/answers/c2_s19_q9.md` |
 
 ## 20. Kubernetes / container
 
 | ID | Question | Expected answer file |
 |---|---|---|
-| `c2_s20_q1` | Pod restart liên tục. Bạn debug thế nào? | `src/data/answers/c2_s20_q1.md` |
-| `c2_s20_q10` | Service DNS trong cluster lỗi gây connection fail. Bạn debug ra sao? | `src/data/answers/c2_s20_q10.md` |
-| `c2_s20_q11` | Horizontal Pod Autoscaler scale chậm. Bạn xử lý thế nào? | `src/data/answers/c2_s20_q11.md` |
-| `c2_s20_q12` | Startup time Java service quá lâu ảnh hưởng deployment. Bạn tối ưu gì? | `src/data/answers/c2_s20_q12.md` |
-| `c2_s20_q13` | Container clock/timezone khác expectation gây bug gì? | `src/data/answers/c2_s20_q13.md` |
-| `c2_s20_q14` | Resource request/limit nên đặt thế nào? | `src/data/answers/c2_s20_q14.md` |
-| `c2_s20_q15` | Làm sao capture heap dump/thread dump trong container? | `src/data/answers/c2_s20_q15.md` |
-| `c2_s20_q2` | Pod bị OOMKilled. Khác gì Java OutOfMemoryError? | `src/data/answers/c2_s20_q2.md` |
-| `c2_s20_q3` | Readiness probe fail làm service không nhận traffic. Bạn kiểm tra gì? | `src/data/answers/c2_s20_q3.md` |
-| `c2_s20_q4` | Liveness probe quá aggressive gây restart không cần thiết. Hậu quả? | `src/data/answers/c2_s20_q4.md` |
-| `c2_s20_q5` | CPU limit quá thấp ảnh hưởng Java service như thế nào? | `src/data/answers/c2_s20_q5.md` |
-| `c2_s20_q6` | Memory limit thấp hơn JVM heap setting gây vấn đề gì? | `src/data/answers/c2_s20_q6.md` |
-| `c2_s20_q7` | Rolling update làm mất request đang xử lý. Cách phòng tránh? | `src/data/answers/c2_s20_q7.md` |
-| `c2_s20_q8` | Pod schedule không đều gây hot spot. Bạn xử lý thế nào? | `src/data/answers/c2_s20_q8.md` |
-| `c2_s20_q9` | ConfigMap/Secret update nhưng app không nhận. Vì sao? | `src/data/answers/c2_s20_q9.md` |
+| `c2_s20_q1` | Pod liên tục khởi động lại. Bạn bắt đầu điều tra từ đâu? | `src/data/answers/c2_s20_q1.md` |
+| `c2_s20_q10` | Pod không kết nối được dịch vụ vì nghi lỗi DNS. Bạn xác minh thế nào? | `src/data/answers/c2_s20_q10.md` |
+| `c2_s20_q11` | Horizontal Pod Autoscaler tăng số Pod quá chậm. Bạn điều tra thế nào? | `src/data/answers/c2_s20_q11.md` |
+| `c2_s20_q12` | Java khởi động chậm làm kéo dài triển khai. Bạn tối ưu phần nào? | `src/data/answers/c2_s20_q12.md` |
+| `c2_s20_q13` | Giờ hoặc múi giờ trong container khác dự kiến gây lỗi gì? | `src/data/answers/c2_s20_q13.md` |
+| `c2_s20_q14` | Bạn chọn CPU và memory requests, limits cho container Java thế nào? | `src/data/answers/c2_s20_q14.md` |
+| `c2_s20_q15` | Bạn thu heap dump và thread dump trong container Java thế nào cho an toàn? | `src/data/answers/c2_s20_q15.md` |
+| `c2_s20_q2` | Container bị OOMKilled khác gì với Java OutOfMemoryError? | `src/data/answers/c2_s20_q2.md` |
+| `c2_s20_q3` | Readiness probe thất bại khiến Pod không nhận lưu lượng. Bạn kiểm tra gì? | `src/data/answers/c2_s20_q3.md` |
+| `c2_s20_q4` | Liveness probe quá nhạy có thể gây hậu quả gì? | `src/data/answers/c2_s20_q4.md` |
+| `c2_s20_q5` | CPU limit quá thấp ảnh hưởng đến ứng dụng Java thế nào? | `src/data/answers/c2_s20_q5.md` |
+| `c2_s20_q6` | Memory limit thấp hơn cấu hình heap tối đa của JVM gây vấn đề gì? | `src/data/answers/c2_s20_q6.md` |
+| `c2_s20_q7` | Rolling update làm rơi yêu cầu đang xử lý. Bạn phòng tránh thế nào? | `src/data/answers/c2_s20_q7.md` |
+| `c2_s20_q8` | Pod phân bố không đều gây điểm nóng. Bạn xử lý thế nào? | `src/data/answers/c2_s20_q8.md` |
+| `c2_s20_q9` | ConfigMap hoặc Secret đã cập nhật nhưng ứng dụng chưa nhận. Vì sao? | `src/data/answers/c2_s20_q9.md` |
 
 ## 21. Production incident leadership
 
 | ID | Question | Expected answer file |
 |---|---|---|
-| `c2_s21_q1` | Khi incident xảy ra, senior engineer nên làm gì trong 5 phút đầu? | `src/data/answers/c2_s21_q1.md` |
-| `c2_s21_q10` | Làm sao đo incident impact? | `src/data/answers/c2_s21_q10.md` |
-| `c2_s21_q11` | Khi alert xảy ra ngoài giờ, bạn xử lý escalation thế nào? | `src/data/answers/c2_s21_q11.md` |
-| `c2_s21_q12` | Khi incident do lỗi của bạn, bạn communicate ra sao? | `src/data/answers/c2_s21_q12.md` |
-| `c2_s21_q13` | Khi áp lực từ business yêu cầu fix nhanh, bạn cân bằng rủi ro thế nào? | `src/data/answers/c2_s21_q13.md` |
-| `c2_s21_q14` | Khi rollback gây mất một số feature mới, bạn quyết định thế nào? | `src/data/answers/c2_s21_q14.md` |
-| `c2_s21_q15` | Làm sao biến incident thành improvement lâu dài? | `src/data/answers/c2_s21_q15.md` |
-| `c2_s21_q2` | Làm sao phân công người điều tra, người communicate, người fix? | `src/data/answers/c2_s21_q2.md` |
-| `c2_s21_q3` | Khi chưa rõ nguyên nhân, bạn có nên rollback không? | `src/data/answers/c2_s21_q3.md` |
-| `c2_s21_q4` | Làm sao communicate incident với stakeholder? | `src/data/answers/c2_s21_q4.md` |
-| `c2_s21_q5` | Khi có nhiều giả thuyết root cause, bạn ưu tiên kiểm chứng cái nào? | `src/data/answers/c2_s21_q5.md` |
-| `c2_s21_q6` | Làm sao tránh nhiều người cùng thay đổi production trong lúc incident? | `src/data/answers/c2_s21_q6.md` |
-| `c2_s21_q7` | Khi fix tạm khác fix chuẩn, bạn ra quyết định thế nào? | `src/data/answers/c2_s21_q7.md` |
-| `c2_s21_q8` | Sau incident, follow-up action nên gồm những gì? | `src/data/answers/c2_s21_q8.md` |
-| `c2_s21_q9` | Postmortem blameless nghĩa là gì? | `src/data/answers/c2_s21_q9.md` |
+| `c2_s21_q1` | Trong 5 phút đầu của sự cố production, kỹ sư senior nên làm gì? | `src/data/answers/c2_s21_q1.md` |
+| `c2_s21_q10` | Bạn đo tác động của một sự cố thế nào? | `src/data/answers/c2_s21_q10.md` |
+| `c2_s21_q11` | Bạn xử lý và chuyển cấp cảnh báo ngoài giờ thế nào? | `src/data/answers/c2_s21_q11.md` |
+| `c2_s21_q12` | Nếu thay đổi của bạn góp phần gây sự cố, bạn trao đổi với nhóm thế nào? | `src/data/answers/c2_s21_q12.md` |
+| `c2_s21_q13` | Bộ phận kinh doanh yêu cầu sửa ngay. Bạn cân bằng tốc độ và rủi ro thế nào? | `src/data/answers/c2_s21_q13.md` |
+| `c2_s21_q14` | Quay lui sẽ làm mất tính năng mới. Bạn quyết định dựa trên điều gì? | `src/data/answers/c2_s21_q14.md` |
+| `c2_s21_q15` | Bạn biến bài học từ sự cố thành cải tiến lâu dài thế nào? | `src/data/answers/c2_s21_q15.md` |
+| `c2_s21_q2` | Bạn phân công điều tra, khắc phục và truyền thông khi có sự cố thế nào? | `src/data/answers/c2_s21_q2.md` |
+| `c2_s21_q3` | Chưa rõ nguyên nhân gốc thì có nên quay lui phiên bản không? | `src/data/answers/c2_s21_q3.md` |
+| `c2_s21_q4` | Bạn cập nhật tình hình sự cố cho các bên liên quan thế nào? | `src/data/answers/c2_s21_q4.md` |
+| `c2_s21_q5` | Khi có nhiều giả thuyết nguyên nhân, bạn ưu tiên kiểm chứng thế nào? | `src/data/answers/c2_s21_q5.md` |
+| `c2_s21_q6` | Làm sao tránh nhiều người cùng thay đổi production trong sự cố? | `src/data/answers/c2_s21_q6.md` |
+| `c2_s21_q7` | Bạn chọn biện pháp tạm thời hay sửa triệt để trong lúc sự cố diễn ra? | `src/data/answers/c2_s21_q7.md` |
+| `c2_s21_q8` | Sau sự cố, danh sách việc cần làm nên gồm những gì? | `src/data/answers/c2_s21_q8.md` |
+| `c2_s21_q9` | Tổng kết sự cố không đổ lỗi (blameless postmortem) nghĩa là gì? | `src/data/answers/c2_s21_q9.md` |
 
 ## 22. Case study
 
 | ID | Question | Expected answer file |
 |---|---|---|
-| `c2_s22_q1` | Order bị tạo 2 lần: nguyên nhân có thể là gì, fix ngắn hạn/dài hạn ra sao? | `src/data/answers/c2_s22_q1.md` |
-| `c2_s22_q10` | Một region bị lỗi, region khác bình thường: config, data, network hay dependency? | `src/data/answers/c2_s22_q10.md` |
-| `c2_s22_q11` | Một nhóm user bị lỗi, nhóm khác không: feature flag, permission, data shape hay tenant config? | `src/data/answers/c2_s22_q11.md` |
-| `c2_s22_q12` | Search result thiếu dữ liệu: index async lag hay pipeline fail? | `src/data/answers/c2_s22_q12.md` |
-| `c2_s22_q13` | Report sai số liệu hôm qua: timezone, late event hay duplicate event? | `src/data/answers/c2_s22_q13.md` |
-| `c2_s22_q14` | Deploy mới làm consumer xử lý lại toàn bộ message cũ: offset commit sai? | `src/data/answers/c2_s22_q14.md` |
-| `c2_s22_q15` | Service restart liên tục nhưng log không rõ lỗi: startup probe, memory limit, config hay secret? | `src/data/answers/c2_s22_q15.md` |
-| `c2_s22_q2` | Payment bị charge tiền nhưng order fail: thiết kế reconciliation thế nào? | `src/data/answers/c2_s22_q2.md` |
-| `c2_s22_q3` | User không nhận được notification: trace từ API đến queue đến worker ra sao? | `src/data/answers/c2_s22_q3.md` |
-| `c2_s22_q4` | Kafka lag tăng sau deploy: bạn rollback hay scale consumer? | `src/data/answers/c2_s22_q4.md` |
-| `c2_s22_q5` | DB connection pool full: app leak connection hay DB chậm? | `src/data/answers/c2_s22_q5.md` |
-| `c2_s22_q6` | Cache trả dữ liệu cũ: invalidate sai hay read replica lag? | `src/data/answers/c2_s22_q6.md` |
-| `c2_s22_q7` | CPU spike mỗi ngày lúc 0h: batch job, cron, report hay cache expire cùng lúc? | `src/data/answers/c2_s22_q7.md` |
-| `c2_s22_q8` | Memory tăng sau mỗi lần gọi API export: stream file sai hay giữ object lớn? | `src/data/answers/c2_s22_q8.md` |
-| `c2_s22_q9` | API timeout nhưng backend vẫn xử lý thành công: client retry gây duplicate không? | `src/data/answers/c2_s22_q9.md` |
+| `c2_s22_q1` | Một lần đặt hàng tạo ra hai đơn. Bạn tìm nguyên nhân và xử lý trước mắt, lâu dài thế nào? | `src/data/answers/c2_s22_q1.md` |
+| `c2_s22_q10` | Chỉ một vùng triển khai gặp lỗi. Bạn phân biệt nguyên nhân và quyết định chuyển tải thế nào? | `src/data/answers/c2_s22_q10.md` |
+| `c2_s22_q11` | Chỉ một nhóm người dùng gặp lỗi. Bạn phân biệt cờ tính năng, quyền, dữ liệu và cấu hình tenant thế nào? | `src/data/answers/c2_s22_q11.md` |
+| `c2_s22_q12` | Kết quả tìm kiếm thiếu dữ liệu. Làm sao phân biệt lập chỉ mục chậm với luồng đồng bộ bị lỗi? | `src/data/answers/c2_s22_q12.md` |
+| `c2_s22_q13` | Báo cáo hôm qua sai số liệu. Bạn phân biệt sai múi giờ, sự kiện đến muộn và sự kiện trùng thế nào? | `src/data/answers/c2_s22_q13.md` |
+| `c2_s22_q14` | Sau triển khai, Kafka consumer đọc lại toàn bộ dữ liệu cũ. Có phải lỗi commit offset không? | `src/data/answers/c2_s22_q14.md` |
+| `c2_s22_q15` | Dịch vụ khởi động lại liên tục nhưng log không rõ nguyên nhân. Bạn phân biệt lỗi probe, bộ nhớ, cấu hình và Secret thế nào? | `src/data/answers/c2_s22_q15.md` |
+| `c2_s22_q2` | Khách đã bị thu tiền nhưng tạo đơn thất bại. Bạn thiết kế quy trình đối soát thế nào? | `src/data/answers/c2_s22_q2.md` |
+| `c2_s22_q3` | Người dùng không nhận được thông báo. Bạn truy vết từ API qua hàng đợi đến worker thế nào? | `src/data/answers/c2_s22_q3.md` |
+| `c2_s22_q4` | Kafka lag tăng sau khi triển khai. Bạn quay lui hay tăng consumer? | `src/data/answers/c2_s22_q4.md` |
+| `c2_s22_q5` | Pool kết nối DB đã đầy. Làm sao phân biệt rò rỉ kết nối với DB chậm? | `src/data/answers/c2_s22_q5.md` |
+| `c2_s22_q6` | Cache trả dữ liệu cũ. Làm sao phân biệt lỗi vô hiệu hóa cache với replica bị trễ? | `src/data/answers/c2_s22_q6.md` |
+| `c2_s22_q7` | CPU tăng vọt mỗi ngày lúc nửa đêm. Bạn phân biệt tác vụ theo lịch với cache hết hạn thế nào? | `src/data/answers/c2_s22_q7.md` |
+| `c2_s22_q8` | Bộ nhớ tăng sau mỗi lần xuất dữ liệu qua API. Bạn phân biệt đệm tệp với giữ đối tượng lớn thế nào? | `src/data/answers/c2_s22_q8.md` |
+| `c2_s22_q9` | Client hết thời gian chờ khi backend đã xử lý thành công. Thử lại có tạo giao dịch trùng không? | `src/data/answers/c2_s22_q9.md` |
 
