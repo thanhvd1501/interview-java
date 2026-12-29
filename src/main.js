@@ -196,6 +196,57 @@ function overview() {
     onBrowse:browse,onCards:()=>openCards('all'),onTopic:openTopic,onReview:()=>go('review')
   });
 }
+// Shared by topic controls across route changes, without retaining old toolbars.
+function dismissOutsideTopicMenu(event) {
+  for (const open of main.querySelectorAll('.topic-options[open]'))
+    if (!open.contains(event.target)) open.open=false;
+}
+for (const event of ['pointerdown','focusin','click'])
+  document.addEventListener(event,dismissOutsideTopicMenu,true);
+
+function makeTopicMenu(className,id) {
+  const root=h('details','topic-options '+className), trigger=h('summary','topic-control');
+  const panel=h('div','topic-options-popover');
+  panel.id=id; trigger.setAttribute('aria-controls',id);
+  root.append(trigger,panel);
+  const close=()=>{root.open=false;focused(trigger);};
+  root.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&root.open){e.preventDefault();e.stopPropagation();close();}
+  });
+  return {root,trigger,panel,close};
+}
+
+function difficultyMenu(onPick) {
+  const {root,trigger,panel,close}=makeTopicMenu('topic-level','topic-difficulty-options');
+  trigger.id='topic-difficulty';
+  trigger.setAttribute('aria-haspopup','menu');
+  trigger.append(h('span','','Mức độ:'),h('span','topic-level-value'));
+  trigger.insertAdjacentHTML('beforeend',icon('chevron-down',14));
+  panel.setAttribute('role','menu');panel.setAttribute('aria-label','Mức độ');
+  const choices=Object.entries(difficultyOptions).map(([value,label])=>{
+    const choice=button(label,'topic-option topic-choice',()=>{onPick(value);close();});
+    choice.dataset.difficulty=value;choice.tabIndex=-1;
+    choice.setAttribute('role','menuitemradio');choice.insertAdjacentHTML('beforeend',icon('check',16));
+    panel.append(choice);return choice;
+  });
+  const current=()=>choices.find(c=>c.getAttribute('aria-checked')==='true')||choices[0];
+  root.addEventListener('toggle',()=>{if(root.open&&root.isConnected)focused(current());});
+  root.addEventListener('keydown',e=>{
+    const i=choices.indexOf(e.target), n=choices.length;
+    if(e.key==='Tab'&&root.open){close();return;} // Native Tab now continues from the trigger.
+    if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+    if(!root.open&&e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+    e.preventDefault();
+    if(!root.open){root.open=true;return;}
+    const next=e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowDown'?1:-1)+n)%n;
+    focused(choices[next]);
+  });
+  return {root,update(value){
+    trigger.querySelector('.topic-level-value').textContent=difficultyOptions[value];
+    for(const choice of choices)choice.setAttribute('aria-checked',String(choice.dataset.difficulty===value));
+  }};
+}
+
 function filterToolbar(ctx) {
   const outer=h('div','topic-filters'); outer.setAttribute('aria-label','Lọc câu hỏi');
   const toggle=button('','btn mobile-filter-toggle',()=>{
@@ -216,9 +267,8 @@ function filterToolbar(ctx) {
     b.append(caption,num);buttons.set(key,{b,num});bar.append(b);
   }
   const right=h('div','topic-filter-controls');
-  const details=h('details','topic-options'),summary=h('summary','topic-control');
+  const {root:details,trigger:summary,panel,close}=makeTopicMenu('topic-extra-filters','topic-extra-options');
   summary.innerHTML=icon('filter',16)+'<span>Bộ lọc</span>'+icon('chevron-down',14);
-  const panel=h('div','topic-options-popover');
   const checkbox=(id,title,value,onChange)=>{
     const label=h('label','topic-option'),input=document.createElement('input');input.type='checkbox';input.id=id;input.checked=value;
     input.addEventListener('change',()=>change(onChange(input.checked)));label.append(input,h('span','',title));panel.append(label);return input;
@@ -226,19 +276,14 @@ function filterToolbar(ctx) {
   const marked=checkbox('topic-bookmarked','Chỉ câu đã lưu',ctx.bookmarkedOnly,v=>({bookmarkedOnly:v}));
   const frequent=checkbox('topic-frequent','Chỉ câu hay gặp',ctx.frequentOnly,v=>({frequentOnly:v}));
   const clear=button('Xóa bộ lọc','topic-clear',()=>{
-    change(facetState());quick.value='';select.value='all';marked.checked=false;frequent.checked=false;details.open=false;
-    focused(summary);
+    change(facetState());close();
   });
-  panel.append(clear);details.append(summary,panel);
-  details.addEventListener('keydown',e=>{if(e.key==='Escape'&&details.open){e.preventDefault();details.open=false;focused(summary);}});
-  const level=h('label','topic-control topic-level');const levelCaption=h('span','','Mức độ:');
-  const select=document.createElement('select');select.id='topic-difficulty';select.setAttribute('aria-label','Mức độ');
-  for(const [value,label] of Object.entries(difficultyOptions))select.append(new Option(label,value));
-  select.value=ctx.difficulty; select.addEventListener('change',()=>change({difficulty:select.value}));level.append(levelCaption,select);
+  panel.append(clear);
+  const level=difficultyMenu(value=>change({difficulty:value}));
   const quickLabel=h('label','topic-control topic-quick');quickLabel.innerHTML=icon('search',16);
   const quick=document.createElement('input');quick.id='topic-quick-search';quick.type='search';quick.placeholder='Tìm câu hỏi…';quick.setAttribute('aria-label','Tìm trong chủ đề');quick.value=ctx.topicQuery;
   quick.addEventListener('input',()=>change({topicQuery:quick.value})); quickLabel.append(quick);
-  right.append(details,level,quickLabel);outer.append(toggle,bar,right);
+  right.append(details,level.root,quickLabel);outer.append(toggle,bar,right);
   function refresh(){
     const counts={all:0,not_started:0,learning:0,review:0,mastered:0};
     for(const it of ctx.all) if(matchesFacets(it.question,ctx)) {counts.all++;counts[itemStatus(progress,gid(it))]++;}
@@ -246,7 +291,7 @@ function filterToolbar(ctx) {
     toggle.querySelector('span').textContent='Trạng thái · '+statuses[ctx.filter]+' ('+counts[ctx.filter]+')';
     const n=Number(ctx.bookmarkedOnly)+Number(ctx.frequentOnly);
     summary.querySelector('span').textContent='Bộ lọc'+(n?' ('+n+')':'');
-    marked.checked=ctx.bookmarkedOnly; frequent.checked=ctx.frequentOnly; select.value=ctx.difficulty;
+    marked.checked=ctx.bookmarkedOnly; frequent.checked=ctx.frequentOnly; level.update(ctx.difficulty);
     if(quick.value!==ctx.topicQuery)quick.value=ctx.topicQuery;
   }
   refresh(); return {outer,refresh};
@@ -272,7 +317,7 @@ function headingBar(holder,ctx) {
     const pill=h('div','topic-metric');pill.dataset.metric=key;const value=h('strong');pill.append(h('span','',label+': '),value);metrics.append(pill);metricNodes[key]=value;
   }
   const actions=h('div','topic-hero-actions');
-  const next=button('','btn topic-primary',()=>{
+  const next=button('','btn btn-primary',()=>{
     const last=pendingLast||saved.lastReading;
     const candidates=ctx.all.filter(it=>matchesRow(it,ctx));
     const remembered=candidates.find(it=>gid(it)===last?.id);
