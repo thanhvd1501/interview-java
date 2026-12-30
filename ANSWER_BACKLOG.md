@@ -53,7 +53,7 @@
 | `c2_s14_q2` | API bên ngoài phản hồi chậm bất thường. Dịch vụ của bạn nên làm gì? | `src/data/answers/c2_s14_q2.md` |
 | `c2_s14_q3` | API đối tác trả HTTP 429. Bạn điều chỉnh tốc độ gọi thế nào? | `src/data/answers/c2_s14_q3.md` |
 | `c2_s14_q4` | Đối tác thay đổi hợp đồng API mà không báo trước. Bạn hạn chế tác động thế nào? | `src/data/answers/c2_s14_q4.md` |
-| `c2_s14_q5` | Đối tác gửi trùng webhook. Bạn làm sao để nghiệp vụ chỉ được thực hiện một lần? | `src/data/answers/c2_s14_q5.md` |
+| `c2_s14_q5` | Đối tác gửi webhook nhiều lần. Bạn ngăn hệ thống thực hiện lại cùng một nghiệp vụ thế nào? | `src/data/answers/c2_s14_q5.md` |
 | `c2_s14_q6` | Webhook đến trễ hoặc sai thứ tự. Bạn cập nhật trạng thái thế nào? | `src/data/answers/c2_s14_q6.md` |
 | `c2_s14_q7` | Xác minh chữ ký webhook thất bại hàng loạt. Bạn điều tra thế nào? | `src/data/answers/c2_s14_q7.md` |
 | `c2_s14_q8` | API đối tác ngừng hoạt động. Khi nào nên dùng phương án dự phòng? | `src/data/answers/c2_s14_q8.md` |
@@ -78,7 +78,7 @@
 
 | ID | Question | Expected answer file |
 |---|---|---|
-| `c2_s16_q1` | Cron job chạy trùng trên nhiều instance. Bạn ngăn tác dụng lặp thế nào? | `src/data/answers/c2_s16_q1.md` |
+| `c2_s16_q1` | Nhiều instance cùng chạy một cron job. Bạn ngăn ghi nhận kết quả trùng lặp thế nào? | `src/data/answers/c2_s16_q1.md` |
 | `c2_s16_q10` | Khi nào nên dùng bộ lập lịch phân tán? | `src/data/answers/c2_s16_q10.md` |
 | `c2_s16_q11` | Bạn thiết kế khóa cho tác vụ theo lịch thế nào? | `src/data/answers/c2_s16_q11.md` |
 | `c2_s16_q12` | Có thể bảo đảm job chạy đúng một lần không? | `src/data/answers/c2_s16_q12.md` |
@@ -103,7 +103,7 @@
 | `c2_s17_q2` | Máy chủ dùng UTC nhưng nghiệp vụ theo giờ địa phương. Bạn thiết kế thế nào? | `src/data/answers/c2_s17_q2.md` |
 | `c2_s17_q3` | Giờ mùa hè (DST) có thể gây những lỗi nào? | `src/data/answers/c2_s17_q3.md` |
 | `c2_s17_q4` | Vì sao cron chạy sai giờ sau khi đổi múi giờ? | `src/data/answers/c2_s17_q4.md` |
-| `c2_s17_q5` | Token hết hạn sai thời điểm do đồng hồ lệch. Bạn xác minh và xử lý thế nào? | `src/data/answers/c2_s17_q5.md` |
+| `c2_s17_q5` | JWT bị báo hết hạn sớm. Làm sao phân biệt lệch đồng hồ, sai đơn vị thời gian và khác múi giờ? | `src/data/answers/c2_s17_q5.md` |
 | `c2_s17_q6` | Vì sao sự kiện cuối ngày bị tính sang ngày khác? | `src/data/answers/c2_s17_q6.md` |
 | `c2_s17_q7` | Báo cáo theo ngày lệch số liệu. Bạn kiểm tra từ đâu? | `src/data/answers/c2_s17_q7.md` |
 | `c2_s17_q8` | Khi nào dùng Instant, OffsetDateTime và LocalDateTime trong Java? | `src/data/answers/c2_s17_q8.md` |
@@ -143,8 +143,8 @@
 
 | ID | Question | Expected answer file |
 |---|---|---|
-| `c2_s20_q1` | Pod liên tục khởi động lại. Bạn bắt đầu điều tra từ đâu? | `src/data/answers/c2_s20_q1.md` |
-| `c2_s20_q10` | Pod không kết nối được dịch vụ vì nghi lỗi DNS. Bạn xác minh thế nào? | `src/data/answers/c2_s20_q10.md` |
+| `c2_s20_q1` | Ứng dụng trên Kubernetes liên tục khởi động lại. Làm sao phân biệt container khởi động lại với Pod bị thay thế? | `src/data/answers/c2_s20_q1.md` |
+| `c2_s20_q10` | Pod không kết nối được với Service. Làm sao xác định nguyên nhân có phải do DNS? | `src/data/answers/c2_s20_q10.md` |
 | `c2_s20_q11` | Horizontal Pod Autoscaler tăng số Pod quá chậm. Bạn điều tra thế nào? | `src/data/answers/c2_s20_q11.md` |
 | `c2_s20_q12` | Java khởi động chậm làm kéo dài triển khai. Bạn tối ưu phần nào? | `src/data/answers/c2_s20_q12.md` |
 | `c2_s20_q13` | Giờ hoặc múi giờ trong container khác dự kiến gây lỗi gì? | `src/data/answers/c2_s20_q13.md` |
